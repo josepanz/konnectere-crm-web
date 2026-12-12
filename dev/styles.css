@@ -1,0 +1,10 @@
+@import 'tailwindcss';
+@import '@konnectere/ui/theme.css';
+@source '../src';
+@source '../node_modules/@konnectere/ui/dist';
+
+body {
+  background: var(--knx-color-background);
+  color: var(--knx-color-foreground);
+  font-family: var(--knx-font-sans);
+}
