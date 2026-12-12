@@ -1,6 +1,6 @@
 {
   "name": "@josepanz/konnectere-crm-web",
-  "version": "1.0.2-beta.1",
+  "version": "1.0.2",
   "description": "konnectere: micro frontend del dominio de ejemplo CRM (dashboard, empresas, contactos, deals kanban, actividades)",
   "license": "MIT",
   "type": "module",
