@@ -1,3 +1,9 @@
+## [1.0.2](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.1...v1.0.2) (2026-12-12)
+
+### Bug Fixes
+
+* **crm-web:** refactor de páginas y formularios por reglas de calidad y job security en CI ([3c17aa1](https://github.com/josepanz/konnectere-crm-web/commit/3c17aa1feed4f427e7b027ad1190fc06bed4656e))
+
 ## [1.0.2-next.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.1...v1.0.2-next.1) (2026-12-12)
 
 ### Bug Fixes
