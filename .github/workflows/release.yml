@@ -1,6 +1,6 @@
-# konnectere:keep
-# Release de konnectere-crm-web (librería): semantic-release publica a GitHub Packages con GITHUB_TOKEN.
-# master = estable (latest), qa = next, develop = beta. Sin jobs docker/deploy.
+# Plantilla Konnectere: release con semantic-release (master = estable, qa = next, develop = beta).
+# Librería: publica a GitHub Packages con GITHUB_TOKEN (con reintento ante 409 en el primer release).
+# No referencia docker.yml ni deploy.yml (sólo existen en apps web/bff).
 name: Release
 
 on:
@@ -16,15 +16,11 @@ permissions:
   issues: write
   pull-requests: write
   packages: write
-  id-token: write
 
 jobs:
   release:
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    outputs:
-      released: ${{ steps.release.outputs.released }}
-      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -43,15 +39,7 @@ jobs:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       - run: pnpm build
       - name: semantic-release
-        id: release
-        run: |
-          before="$(git rev-parse HEAD)"
-          pnpm exec semantic-release
-          git pull --ff-only
-          after="$(git rev-parse HEAD)"
-          if [ "$before" != "$after" ]; then released=true; else released=false; fi
-          echo "released=$released" >> "$GITHUB_OUTPUT"
-          echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        run: pnpm exec semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
