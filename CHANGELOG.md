@@ -1,3 +1,9 @@
+## [1.0.3-beta.3](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3-beta.2...v1.0.3-beta.3) (2026-12-12)
+
+### Bug Fixes
+
+* **docs:** precisa el alcance del módulo en el README [auto-merge] ([6b5a99c](https://github.com/josepanz/konnectere-crm-web/commit/6b5a99c314623fcf6ea65b2ae07da4f97e8e9683))
+
 ## [1.0.3-beta.2](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3-beta.1...v1.0.3-beta.2) (2026-12-12)
 
 ### Bug Fixes
