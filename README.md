@@ -11,7 +11,7 @@
 > `KonnectereModule` manifest (`crmModule`, id `crm`, basePath `/crm`). Private package published to GitHub Packages as
 > `@josepanz/konnectere-crm-web`, consumed through the pnpm alias `@konnectere/crm-web`.
 
-MFE de **CRM** de Konnectere (módulo de ejemplo). Habla con [`konnectere-crm-bff`](https://github.com/josepanz/konnectere-crm-bff)
+MFE de **CRM** de Konnectere (módulo de referencia). Habla con [`konnectere-crm-bff`](https://github.com/josepanz/konnectere-crm-bff)
 (`/api/crm/v1`) con el `http` del `ModuleContext` (cookie `knx_sid` + CSRF). Es el **dominio de ejemplo**: mirá
 [`.agents/rules/new-entity.md`](./.agents/rules/new-entity.md) para agregar una entidad de punta a punta.
 
