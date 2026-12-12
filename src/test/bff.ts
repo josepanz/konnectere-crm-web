@@ -212,6 +212,29 @@ const activitiesW = writable<Activity>('activities', () => db.activities);
 
 let seq = 1000;
 
+function matchesDueRange(a: Activity, params: URLSearchParams): boolean {
+  const dueFrom = params.get('dueFrom');
+  const dueTo = params.get('dueTo');
+  if (dueFrom && !(a.dueAt && a.dueAt >= dueFrom)) return false;
+  return !(dueTo && !(a.dueAt && a.dueAt <= dueTo));
+}
+
+function matchesCompletion(a: Activity, params: URLSearchParams, now: number): boolean {
+  const completed = params.get('completed');
+  const overdue = a.completedAt === null && a.dueAt && new Date(a.dueAt).getTime() < now;
+  if (params.get('overdue') === 'true' && !overdue) return false;
+  if (completed === 'true' && a.completedAt === null) return false;
+  return !(completed === 'false' && a.completedAt !== null);
+}
+
+function matchesActivityFilters(a: Activity, params: URLSearchParams, now: number): boolean {
+  if (!matchesCompletion(a, params, now)) return false;
+  if (params.get('system') === 'false' && a.system) return false;
+  if (!matchesDueRange(a, params)) return false;
+  const filters = ['companyId', 'contactId', 'dealId'] as const;
+  return filters.every((f) => !params.get(f) || a[f] === params.get(f));
+}
+
 export const handlers = [
   http.get(`${AUTH_BASE}/session`, () =>
     db.session ? HttpResponse.json(db.session) : problem(401, 'No autenticado'),
@@ -448,23 +471,7 @@ export const handlers = [
     const url = new URL(request.url);
     db.calls.push(`GET activities${url.search}`);
     const now = Date.now();
-    const completed = url.searchParams.get('completed');
-    let rows = db.activities.filter((a) => {
-      if (
-        url.searchParams.get('overdue') === 'true' &&
-        !(a.completedAt === null && a.dueAt && new Date(a.dueAt).getTime() < now)
-      )
-        return false;
-      if (completed === 'true' && a.completedAt === null) return false;
-      if (completed === 'false' && a.completedAt !== null) return false;
-      if (url.searchParams.get('system') === 'false' && a.system) return false;
-      const dueFrom = url.searchParams.get('dueFrom');
-      const dueTo = url.searchParams.get('dueTo');
-      if (dueFrom && !(a.dueAt && a.dueAt >= dueFrom)) return false;
-      if (dueTo && !(a.dueAt && a.dueAt <= dueTo)) return false;
-      const filters = ['companyId', 'contactId', 'dealId'] as const;
-      return filters.every((f) => !url.searchParams.get(f) || a[f] === url.searchParams.get(f));
-    });
+    let rows = db.activities.filter((a) => matchesActivityFilters(a, url.searchParams, now));
     if (url.searchParams.get('sort') === 'dueAt')
       rows = [...rows].sort((a, b) => (a.dueAt ?? '').localeCompare(b.dueAt ?? ''));
     return HttpResponse.json(paginate(rows, url));

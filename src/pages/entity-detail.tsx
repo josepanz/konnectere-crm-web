@@ -17,6 +17,7 @@ import { useState, type ReactNode } from 'react';
 import { crmKey, useCrm } from '../api/hooks';
 import type { Activity, Deal, Page } from '../api/types';
 import { ActivityList, useToggleActivity } from '../components/activity-list';
+import { stageBadgeVariant } from '../components/bits';
 import { ActivityFormSheet, DealFormSheet } from '../components/form-sheets';
 import { useMessages } from '../i18n/i18n';
 import { formatDate, formatMoney } from '../lib/format';
@@ -34,28 +35,15 @@ export interface DetailShellProps {
   scope: { kind: 'company' | 'contact'; id: string };
 }
 
-/** Estructura de las pantallas de detalle: tabs de datos, deals, actividades y línea de tiempo. */
-export function DetailShell({
-  title,
-  loading,
-  error,
-  onRetry,
-  breadcrumbs,
-  actions,
-  data,
-  scope,
-}: DetailShellProps) {
-  const t = useMessages();
-  const client = useCrm();
-  const canDeal = usePermission(PERM.dealsWrite);
-  const canActivity = usePermission(PERM.activitiesWrite);
-  const canReadDeals = usePermission(PERM.dealsRead);
-  const canReadActivities = usePermission(PERM.activitiesRead);
-  const [dealOpen, setDealOpen] = useState(false);
-  const [activityOpen, setActivityOpen] = useState(false);
-  const { toggle, dialog } = useToggleActivity();
-  const idKey = scope.kind === 'company' ? 'companyId' : 'contactId';
+type ScopeQueries = ReturnType<typeof useScopeQueries>;
 
+function useScopeQueries(
+  scope: DetailShellProps['scope'],
+  canReadDeals: boolean,
+  canReadActivities: boolean,
+) {
+  const client = useCrm();
+  const idKey = scope.kind === 'company' ? 'companyId' : 'contactId';
   const deals = useQuery({
     queryKey: crmKey('deals', 'list', { [idKey]: scope.id }),
     enabled: canReadDeals,
@@ -73,6 +61,101 @@ export function DetailShell({
         ? client.companies.timeline(scope.id)
         : client.contacts.timeline(scope.id),
   });
+  return { deals, activities, timeline };
+}
+
+function NewButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <div>
+      <Button size="sm" onClick={onClick}>
+        {label}
+      </Button>
+    </div>
+  );
+}
+
+interface DetailTabsProps {
+  data: ReactNode;
+  queries: ScopeQueries;
+  canDeal: boolean;
+  canActivity: boolean;
+  canReadDeals: boolean;
+  canReadActivities: boolean;
+  onNewDeal: () => void;
+  onNewActivity: () => void;
+  onToggle: (activity: Activity) => void;
+}
+
+function DetailTabs({
+  data,
+  queries,
+  canDeal,
+  canActivity,
+  canReadDeals,
+  canReadActivities,
+  onNewDeal,
+  onNewActivity,
+  onToggle,
+}: DetailTabsProps) {
+  const t = useMessages();
+  const { deals, activities, timeline } = queries;
+  return (
+    <Tabs defaultValue="data">
+      <TabsList>
+        <TabsTrigger value="data">{t.detail.tabs.data}</TabsTrigger>
+        {canReadDeals ? <TabsTrigger value="deals">{t.detail.tabs.deals}</TabsTrigger> : null}
+        {canReadActivities ? (
+          <TabsTrigger value="activities">{t.detail.tabs.activities}</TabsTrigger>
+        ) : null}
+        <TabsTrigger value="timeline">{t.detail.tabs.timeline}</TabsTrigger>
+      </TabsList>
+      <TabsContent value="data" className="pt-4">
+        {data}
+      </TabsContent>
+      <TabsContent value="deals" className="flex flex-col gap-3 pt-4">
+        {canDeal ? <NewButton label={t.deals.new} onClick={onNewDeal} /> : null}
+        <DealsSummary deals={deals.data?.items ?? []} />
+      </TabsContent>
+      <TabsContent value="activities" className="flex flex-col gap-3 pt-4">
+        {canActivity ? <NewButton label={t.activities.new} onClick={onNewActivity} /> : null}
+        {activities.data && activities.data.items.length > 0 ? (
+          <ActivityList items={activities.data.items} onToggle={onToggle} />
+        ) : (
+          <EmptyState title={t.activities.emptyTitle} />
+        )}
+      </TabsContent>
+      <TabsContent value="timeline" className="pt-4">
+        {timeline.data && timeline.data.items.length > 0 ? (
+          <ActivityList items={timeline.data.items} readOnly />
+        ) : (
+          <EmptyState title={t.detail.timelineEmpty} />
+        )}
+      </TabsContent>
+    </Tabs>
+  );
+}
+
+/** Estructura de las pantallas de detalle: tabs de datos, deals, actividades y línea de tiempo. */
+export function DetailShell({
+  title,
+  loading,
+  error,
+  onRetry,
+  breadcrumbs,
+  actions,
+  data,
+  scope,
+}: DetailShellProps) {
+  const t = useMessages();
+  const canDeal = usePermission(PERM.dealsWrite);
+  const canActivity = usePermission(PERM.activitiesWrite);
+  const canReadDeals = usePermission(PERM.dealsRead);
+  const canReadActivities = usePermission(PERM.activitiesRead);
+  const [dealOpen, setDealOpen] = useState(false);
+  const [activityOpen, setActivityOpen] = useState(false);
+  const { toggle, dialog } = useToggleActivity();
+  const queries = useScopeQueries(scope, canReadDeals, canReadActivities);
+  const relation = scope.kind === 'company' ? { companyId: scope.id } : { contactId: scope.id };
 
   if (error) return <ErrorState title={t.common.loadError} onRetry={onRetry} />;
 
@@ -82,61 +165,20 @@ export function DetailShell({
       {loading ? (
         <Skeleton className="h-40 w-full" />
       ) : (
-        <Tabs defaultValue="data">
-          <TabsList>
-            <TabsTrigger value="data">{t.detail.tabs.data}</TabsTrigger>
-            {canReadDeals ? <TabsTrigger value="deals">{t.detail.tabs.deals}</TabsTrigger> : null}
-            {canReadActivities ? (
-              <TabsTrigger value="activities">{t.detail.tabs.activities}</TabsTrigger>
-            ) : null}
-            <TabsTrigger value="timeline">{t.detail.tabs.timeline}</TabsTrigger>
-          </TabsList>
-          <TabsContent value="data" className="pt-4">
-            {data}
-          </TabsContent>
-          <TabsContent value="deals" className="flex flex-col gap-3 pt-4">
-            {canDeal ? (
-              <div>
-                <Button size="sm" onClick={() => setDealOpen(true)}>
-                  {t.deals.new}
-                </Button>
-              </div>
-            ) : null}
-            <DealsSummary deals={deals.data?.items ?? []} />
-          </TabsContent>
-          <TabsContent value="activities" className="flex flex-col gap-3 pt-4">
-            {canActivity ? (
-              <div>
-                <Button size="sm" onClick={() => setActivityOpen(true)}>
-                  {t.activities.new}
-                </Button>
-              </div>
-            ) : null}
-            {activities.data && activities.data.items.length > 0 ? (
-              <ActivityList items={activities.data.items} onToggle={(a) => void toggle(a)} />
-            ) : (
-              <EmptyState title={t.activities.emptyTitle} />
-            )}
-          </TabsContent>
-          <TabsContent value="timeline" className="pt-4">
-            {timeline.data && timeline.data.items.length > 0 ? (
-              <ActivityList items={timeline.data.items} readOnly />
-            ) : (
-              <EmptyState title={t.detail.timelineEmpty} />
-            )}
-          </TabsContent>
-        </Tabs>
+        <DetailTabs
+          data={data}
+          queries={queries}
+          canDeal={canDeal}
+          canActivity={canActivity}
+          canReadDeals={canReadDeals}
+          canReadActivities={canReadActivities}
+          onNewDeal={() => setDealOpen(true)}
+          onNewActivity={() => setActivityOpen(true)}
+          onToggle={(a) => void toggle(a)}
+        />
       )}
-      <DealFormSheet
-        open={dealOpen}
-        onOpenChange={setDealOpen}
-        {...(scope.kind === 'company' ? { companyId: scope.id } : { contactId: scope.id })}
-      />
-      <ActivityFormSheet
-        open={activityOpen}
-        onOpenChange={setActivityOpen}
-        context={scope.kind === 'company' ? { companyId: scope.id } : { contactId: scope.id }}
-      />
+      <DealFormSheet open={dealOpen} onOpenChange={setDealOpen} {...relation} />
+      <ActivityFormSheet open={activityOpen} onOpenChange={setActivityOpen} context={relation} />
       {dialog}
     </section>
   );
@@ -152,17 +194,7 @@ function DealsSummary({ deals }: { deals: readonly Deal[] }) {
         <li key={d.id} className="flex flex-wrap items-center justify-between gap-2 p-3">
           <span className="font-medium">{d.title}</span>
           <span className="flex items-center gap-3 text-sm">
-            <Badge
-              variant={
-                d.stage.kind === 'WON'
-                  ? 'success'
-                  : d.stage.kind === 'LOST'
-                    ? 'destructive'
-                    : 'secondary'
-              }
-            >
-              {d.stage.name}
-            </Badge>
+            <Badge variant={stageBadgeVariant(d.stage.kind)}>{d.stage.name}</Badge>
             <span>{formatMoney(d.amount, d.currency)}</span>
             <span className="text-muted-foreground">{formatDate(d.expectedCloseDate)}</span>
           </span>

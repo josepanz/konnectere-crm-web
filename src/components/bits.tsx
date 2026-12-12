@@ -51,3 +51,9 @@ export function useTagOptions(): Option[] {
   const { data } = useQuery({ queryKey: crmKey('tags'), queryFn: () => client.tags.list() });
   return (data ?? []).map((tag) => ({ value: tag.id, label: tag.name }));
 }
+
+/** Variante de `Badge` según el tipo de etapa del pipeline. */
+export function stageBadgeVariant(kind: string): 'success' | 'destructive' | 'secondary' {
+  if (kind === 'WON') return 'success';
+  return kind === 'LOST' ? 'destructive' : 'secondary';
+}

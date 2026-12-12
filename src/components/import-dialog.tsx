@@ -15,6 +15,57 @@ import { useRef, useState } from 'react';
 import { useCrm, useInvalidate } from '../api/hooks';
 import type { ImportReport } from '../api/types';
 import { useMessages } from '../i18n/i18n';
+import type { Messages } from '../i18n/messages';
+
+function importErrorMessage(error: unknown, t: Messages): string {
+  if (!(error instanceof ProblemError)) return t.common.unexpectedError;
+  if (error.status === 413) return t.import.tooLarge;
+  return error.problem.detail ?? error.problem.title;
+}
+
+function ErrorsTable({ errors }: { errors: ImportReport['errors'] }) {
+  const t = useMessages();
+  return (
+    <div className="max-h-64 overflow-auto rounded-md border border-border">
+      <table className="w-full text-sm">
+        <thead className="bg-muted text-left">
+          <tr>
+            <th className="p-2">{t.import.row}</th>
+            <th className="p-2">{t.import.field}</th>
+            <th className="p-2">{t.import.message}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {errors.map((e) => (
+            <tr key={`${e.row}-${e.message}`} className="border-t border-border">
+              <td className="p-2">{e.row}</td>
+              <td className="p-2">{e.field ?? '—'}</td>
+              <td className="p-2">{e.message}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function ReportView({ report }: { report: ImportReport }) {
+  const t = useMessages();
+  return (
+    <div className="flex flex-col gap-3" data-testid="import-report">
+      <Alert variant={report.failed > 0 ? 'warning' : 'success'}>
+        <AlertTitle>
+          {t.import.summary(report.total, report.created, report.updated, report.unchanged)}
+        </AlertTitle>
+        <AlertDescription>{t.import.failed(report.failed)}</AlertDescription>
+      </Alert>
+      {report.errors.length > 0 ? <ErrorsTable errors={report.errors} /> : null}
+      {report.errorsTruncated ? (
+        <p className="text-sm text-muted-foreground">{t.import.truncated}</p>
+      ) : null}
+    </div>
+  );
+}
 
 /** Importa contactos desde un CSV y muestra el reporte con los errores por fila. */
 export function ImportDialog({
@@ -50,13 +101,7 @@ export function ImportDialog({
       setReport(await client.contacts.importCsv(file));
       await invalidate('contacts', 'companies');
     } catch (e) {
-      setError(
-        e instanceof ProblemError && e.status === 413
-          ? t.import.tooLarge
-          : e instanceof ProblemError
-            ? (e.problem.detail ?? e.problem.title)
-            : t.common.unexpectedError,
-      );
+      setError(importErrorMessage(e, t));
     } finally {
       setBusy(false);
     }
@@ -70,39 +115,7 @@ export function ImportDialog({
           <DialogDescription>{t.import.description}</DialogDescription>
         </DialogHeader>
         {report ? (
-          <div className="flex flex-col gap-3" data-testid="import-report">
-            <Alert variant={report.failed > 0 ? 'warning' : 'success'}>
-              <AlertTitle>
-                {t.import.summary(report.total, report.created, report.updated, report.unchanged)}
-              </AlertTitle>
-              <AlertDescription>{t.import.failed(report.failed)}</AlertDescription>
-            </Alert>
-            {report.errors.length > 0 ? (
-              <div className="max-h-64 overflow-auto rounded-md border border-border">
-                <table className="w-full text-sm">
-                  <thead className="bg-muted text-left">
-                    <tr>
-                      <th className="p-2">{t.import.row}</th>
-                      <th className="p-2">{t.import.field}</th>
-                      <th className="p-2">{t.import.message}</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {report.errors.map((e) => (
-                      <tr key={`${e.row}-${e.message}`} className="border-t border-border">
-                        <td className="p-2">{e.row}</td>
-                        <td className="p-2">{e.field ?? '—'}</td>
-                        <td className="p-2">{e.message}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            ) : null}
-            {report.errorsTruncated ? (
-              <p className="text-sm text-muted-foreground">{t.import.truncated}</p>
-            ) : null}
-          </div>
+          <ReportView report={report} />
         ) : (
           <div className="flex flex-col gap-3">
             {error ? (
