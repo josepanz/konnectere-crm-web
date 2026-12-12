@@ -1,7 +1,6 @@
 import {
   Badge,
   Button,
-  ConfirmDialog,
   createDataTableColumns,
   PageHeader,
   Select,
@@ -12,12 +11,13 @@ import {
   type DataTableColumn,
 } from '@konnectere/ui';
 import { usePermission } from '@konnectere/auth-web';
-import { useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useDebouncedValue, useEntityList, useInvalidate } from '../api/hooks';
 import { useCrm } from '../api/hooks';
 import { COMPANY_SIZES, type Company, type CompanySize } from '../api/types';
 import { TagBadges } from '../components/bits';
+import { DeleteConfirm, RowActions } from '../components/row-actions';
 import { EntityTable } from '../components/entity-table';
 import { CompanyFormSheet } from '../components/form-sheets';
 import { useMessages } from '../i18n/i18n';
@@ -29,27 +29,15 @@ const col = createDataTableColumns<Company>();
 const SORTABLE = ['name', 'createdAt', 'updatedAt'] as const;
 const ANY = '__any__';
 
-export function CompaniesPage() {
+interface ColumnActions {
+  canWrite: boolean;
+  onEdit: (company: Company) => void;
+  onDelete: (company: Company) => void;
+}
+
+function useCompanyColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
   const t = useMessages();
-  const client = useCrm();
-  const invalidate = useInvalidate();
-  const canWrite = usePermission(PERM.companiesWrite);
-  const [search, setSearch] = useState('');
-  const [size, setSize] = useState<CompanySize | undefined>();
-  const debounced = useDebouncedValue(search);
-  const [editing, setEditing] = useState<Company | undefined>();
-  const [formOpen, setFormOpen] = useState(false);
-  const [deleting, setDeleting] = useState<Company | undefined>();
-
-  const list = useEntityList<Company>({
-    resource: 'companies',
-    filters: { size },
-    search: debounced,
-    sortable: SORTABLE,
-    fetcher: (params) => client.companies.list(params),
-  });
-
-  const columns = useMemo<DataTableColumn<Company>[]>(
+  return useMemo<DataTableColumn<Company>[]>(
     () =>
       col.columns([
         col.accessor('name', {
@@ -92,34 +80,73 @@ export function CompaniesPage() {
         col.display({
           id: 'actions',
           header: () => <span className="sr-only">{t.common.actions}</span>,
-          cell: ({ row }) =>
-            canWrite ? (
-              <div className="flex justify-end gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.edit} ${row.original.name}`}
-                  onClick={() => {
-                    setEditing(row.original);
-                    setFormOpen(true);
-                  }}
-                >
-                  {t.common.edit}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.delete} ${row.original.name}`}
-                  onClick={() => setDeleting(row.original)}
-                >
-                  {t.common.delete}
-                </Button>
-              </div>
-            ) : null,
+          cell: ({ row }) => (
+            <RowActions
+              canWrite={canWrite}
+              name={row.original.name}
+              onEdit={() => onEdit(row.original)}
+              onDelete={() => onDelete(row.original)}
+            />
+          ),
         }),
       ]),
-    [t, canWrite],
+    [t, canWrite, onEdit, onDelete],
   );
+}
+
+function SizeFilter({
+  value,
+  onChange,
+}: {
+  value: CompanySize | undefined;
+  onChange: (size: CompanySize | undefined) => void;
+}) {
+  const t = useMessages();
+  return (
+    <Select
+      value={value ?? ANY}
+      onValueChange={(v) => onChange(v === ANY ? undefined : (v as CompanySize))}
+    >
+      <SelectTrigger aria-label={t.companies.fields.size} className="w-44">
+        <SelectValue />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ANY}>{t.common.allSizes}</SelectItem>
+        {COMPANY_SIZES.map((s) => (
+          <SelectItem key={s} value={s}>
+            {t.companies.sizes[s]}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+export function CompaniesPage() {
+  const t = useMessages();
+  const client = useCrm();
+  const invalidate = useInvalidate();
+  const canWrite = usePermission(PERM.companiesWrite);
+  const [search, setSearch] = useState('');
+  const [size, setSize] = useState<CompanySize | undefined>();
+  const debounced = useDebouncedValue(search);
+  const [editing, setEditing] = useState<Company | undefined>();
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Company | undefined>();
+
+  const list = useEntityList<Company>({
+    resource: 'companies',
+    filters: { size },
+    search: debounced,
+    sortable: SORTABLE,
+    fetcher: (params) => client.companies.list(params),
+  });
+
+  const edit = useCallback((company: Company) => {
+    setEditing(company);
+    setFormOpen(true);
+  }, []);
+  const columns = useCompanyColumns({ canWrite, onEdit: edit, onDelete: setDeleting });
 
   return (
     <section className="flex flex-col gap-4 p-6">
@@ -147,39 +174,16 @@ export function CompaniesPage() {
         label={t.companies.title}
         emptyTitle={t.companies.emptyTitle}
         emptyDescription={t.companies.emptyDescription}
-        toolbar={
-          <Select
-            value={size ?? ANY}
-            onValueChange={(v) => setSize(v === ANY ? undefined : (v as CompanySize))}
-          >
-            <SelectTrigger aria-label={t.companies.fields.size} className="w-44">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value={ANY}>{t.common.allSizes}</SelectItem>
-              {COMPANY_SIZES.map((s) => (
-                <SelectItem key={s} value={s}>
-                  {t.companies.sizes[s]}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
+        toolbar={<SizeFilter value={size} onChange={setSize} />}
       />
       <CompanyFormSheet open={formOpen} onOpenChange={setFormOpen} record={editing} />
-      <ConfirmDialog
-        open={deleting !== undefined}
-        onOpenChange={(open) => !open && setDeleting(undefined)}
-        title={t.common.confirmDeleteTitle}
-        description={deleting ? t.common.confirmDelete(deleting.name) : ''}
-        confirmLabel={t.common.delete}
-        tone="destructive"
-        onConfirm={async () => {
-          if (deleting) {
-            await client.companies.remove(deleting.id).catch(() => undefined);
-            await invalidate('companies', 'contacts', 'deals', 'dashboard');
-          }
-          setDeleting(undefined);
+      <DeleteConfirm
+        target={deleting}
+        label={(company) => company.name}
+        onClose={() => setDeleting(undefined)}
+        onDelete={async (company) => {
+          await client.companies.remove(company.id).catch(() => undefined);
+          await invalidate('companies', 'contacts', 'deals', 'dashboard');
         }}
       />
     </section>

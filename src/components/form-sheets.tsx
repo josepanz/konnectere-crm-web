@@ -28,17 +28,35 @@ interface SheetProps<T> {
   record?: T | undefined;
 }
 
-const companyDefaults = (c?: Company): CompanyValues => ({
-  name: c?.name ?? '',
-  taxId: c?.taxId ?? '',
-  industry: c?.industry ?? '',
-  size: c?.size ?? '',
-  website: c?.website ?? '',
-  address: c?.address ?? '',
-  city: c?.city ?? '',
-  country: c?.country ?? '',
-  tagIds: c?.tags.map((tag) => tag.id) ?? [],
+/** Valor del registro o, si es nulo, el de respaldo. */
+const or = <T,>(value: T | null | undefined, fallback: T): T => value ?? fallback;
+
+const fromCompany = (c: Company, f: CompanyValues): CompanyValues => ({
+  name: c.name,
+  taxId: or(c.taxId, f.taxId),
+  industry: or(c.industry, f.industry),
+  size: or(c.size, f.size),
+  website: or(c.website, f.website),
+  address: or(c.address, f.address),
+  city: or(c.city, f.city),
+  country: or(c.country, f.country),
+  tagIds: c.tags.map((tag) => tag.id),
 });
+
+const companyDefaults = (c?: Company): CompanyValues => {
+  const empty: CompanyValues = {
+    name: '',
+    taxId: '',
+    industry: '',
+    size: '',
+    website: '',
+    address: '',
+    city: '',
+    country: '',
+    tagIds: [],
+  };
+  return c ? fromCompany(c, empty) : empty;
+};
 
 export function CompanyFormSheet({ open, onOpenChange, record }: SheetProps<Company>) {
   const t = useMessages();
@@ -132,16 +150,30 @@ export function ContactFormSheet({ open, onOpenChange, record }: SheetProps<Cont
   );
 }
 
-const dealDefaults = (d?: Deal, stageId = '', companyId = '', contactId = ''): DealValues => ({
-  title: d?.title ?? '',
-  amount: d?.amount ?? '',
-  currency: d?.currency ?? 'USD',
-  stageId: d?.stageId ?? stageId,
-  companyId: d?.companyId ?? companyId,
-  contactId: d?.contactId ?? contactId,
-  expectedCloseDate: d?.expectedCloseDate?.slice(0, 10) ?? '',
-  tagIds: d?.tags.map((tag) => tag.id) ?? [],
+const fromDeal = (d: Deal, f: DealValues): DealValues => ({
+  title: d.title,
+  amount: d.amount,
+  currency: d.currency,
+  stageId: d.stageId,
+  companyId: or(d.companyId, f.companyId),
+  contactId: or(d.contactId, f.contactId),
+  expectedCloseDate: or(d.expectedCloseDate?.slice(0, 10), f.expectedCloseDate),
+  tagIds: d.tags.map((tag) => tag.id),
 });
+
+const dealDefaults = (d?: Deal, stageId = '', companyId = '', contactId = ''): DealValues => {
+  const empty: DealValues = {
+    title: '',
+    amount: '',
+    currency: 'USD',
+    stageId,
+    companyId,
+    contactId,
+    expectedCloseDate: '',
+    tagIds: [],
+  };
+  return d ? fromDeal(d, empty) : empty;
+};
 
 export function DealFormSheet({
   open,
@@ -206,18 +238,30 @@ export function DealFormSheet({
   );
 }
 
-const activityDefaults = (
-  a?: Activity,
-  ctx: { companyId?: string; contactId?: string; dealId?: string } = {},
-): ActivityValues => ({
-  type: a?.type ?? 'TASK',
-  subject: a?.subject ?? '',
-  notes: a?.notes ?? '',
-  dueAt: toLocalInput(a?.dueAt),
-  companyId: a?.companyId ?? ctx.companyId ?? '',
-  contactId: a?.contactId ?? ctx.contactId ?? '',
-  dealId: a?.dealId ?? ctx.dealId ?? '',
+type ActivityContext = { companyId?: string; contactId?: string; dealId?: string };
+
+const fromActivity = (a: Activity, f: ActivityValues): ActivityValues => ({
+  type: a.type,
+  subject: a.subject,
+  notes: or(a.notes, f.notes),
+  dueAt: toLocalInput(a.dueAt),
+  companyId: or(a.companyId, f.companyId),
+  contactId: or(a.contactId, f.contactId),
+  dealId: or(a.dealId, f.dealId),
 });
+
+const activityDefaults = (a?: Activity, ctx: ActivityContext = {}): ActivityValues => {
+  const empty: ActivityValues = {
+    type: 'TASK',
+    subject: '',
+    notes: '',
+    dueAt: toLocalInput(undefined),
+    companyId: ctx.companyId ?? '',
+    contactId: ctx.contactId ?? '',
+    dealId: ctx.dealId ?? '',
+  };
+  return a ? fromActivity(a, empty) : empty;
+};
 
 export function ActivityFormSheet({
   open,

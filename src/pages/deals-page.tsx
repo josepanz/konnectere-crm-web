@@ -2,7 +2,6 @@ import { usePermission } from '@konnectere/auth-web';
 import {
   Badge,
   Button,
-  ConfirmDialog,
   createDataTableColumns,
   EmptyState,
   ErrorState,
@@ -15,8 +14,8 @@ import {
   TabsTrigger,
   type DataTableColumn,
 } from '@konnectere/ui';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useMemo, useState } from 'react';
+import { useMutation, useQuery, useQueryClient, type UseQueryResult } from '@tanstack/react-query';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import {
   crmKey,
@@ -27,9 +26,11 @@ import {
   useInvalidate,
 } from '../api/hooks';
 import type { Board, Deal } from '../api/types';
+import { stageBadgeVariant } from '../components/bits';
 import { ConflictDialog } from '../components/conflict-dialog';
 import { EntityTable } from '../components/entity-table';
 import { DealFormSheet } from '../components/form-sheets';
+import { DeleteConfirm, RowActions } from '../components/row-actions';
 import { KanbanBoard } from '../components/kanban-board';
 import { useMessages } from '../i18n/i18n';
 import { formatDate, formatMoney } from '../lib/format';
@@ -80,39 +81,15 @@ function useMoveDeal(onConflict: () => void) {
   });
 }
 
-export function DealsPage() {
+interface ColumnActions {
+  canWrite: boolean;
+  onEdit: (deal: Deal) => void;
+  onDelete: (deal: Deal) => void;
+}
+
+function useDealColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
   const t = useMessages();
-  const client = useCrm();
-  const invalidate = useInvalidate();
-  const canWrite = usePermission(PERM.dealsWrite);
-  const [search, setSearch] = useState('');
-  const debounced = useDebouncedValue(search);
-  const [editing, setEditing] = useState<Deal | undefined>();
-  const [formOpen, setFormOpen] = useState(false);
-  const [deleting, setDeleting] = useState<Deal | undefined>();
-  const [conflict, setConflict] = useState(false);
-  const move = useMoveDeal(() => setConflict(true));
-
-  const board = useQuery({
-    queryKey: crmKey('deals', 'board', { q: debounced }),
-    queryFn: () => client.deals.board({ q: debounced || undefined }),
-    retry: false,
-  });
-
-  const list = useEntityList<Deal>({
-    resource: 'deals',
-    filters: {},
-    search: debounced,
-    sortable: SORTABLE,
-    fetcher: (params) => client.deals.list(params),
-  });
-
-  const edit = (deal?: Deal) => {
-    setEditing(deal);
-    setFormOpen(true);
-  };
-
-  const columns = useMemo<DataTableColumn<Deal>[]>(
+  return useMemo<DataTableColumn<Deal>[]>(
     () =>
       col.columns([
         col.accessor('title', { id: 'title', header: t.deals.fields.title }),
@@ -130,15 +107,7 @@ export function DealsPage() {
           id: 'stage',
           header: t.deals.fields.stage,
           cell: ({ row }) => (
-            <Badge
-              variant={
-                row.original.stage.kind === 'WON'
-                  ? 'success'
-                  : row.original.stage.kind === 'LOST'
-                    ? 'destructive'
-                    : 'secondary'
-              }
-            >
+            <Badge variant={stageBadgeVariant(row.original.stage.kind)}>
               {row.original.stage.name}
             </Badge>
           ),
@@ -161,31 +130,84 @@ export function DealsPage() {
         col.display({
           id: 'actions',
           header: () => <span className="sr-only">{t.common.actions}</span>,
-          cell: ({ row }) =>
-            canWrite ? (
-              <div className="flex justify-end gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.edit} ${row.original.title}`}
-                  onClick={() => edit(row.original)}
-                >
-                  {t.common.edit}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.delete} ${row.original.title}`}
-                  onClick={() => setDeleting(row.original)}
-                >
-                  {t.common.delete}
-                </Button>
-              </div>
-            ) : null,
+          cell: ({ row }) => (
+            <RowActions
+              canWrite={canWrite}
+              name={row.original.title}
+              onEdit={() => onEdit(row.original)}
+              onDelete={() => onDelete(row.original)}
+            />
+          ),
         }),
       ]),
-    [t, canWrite],
+    [t, canWrite, onEdit, onDelete],
   );
+}
+
+interface BoardViewProps {
+  board: UseQueryResult<Board>;
+  canWrite: boolean;
+  onMove: (deal: Deal, stageId: string) => void;
+  onEdit: (deal: Deal) => void;
+}
+
+function BoardView({ board, canWrite, onMove, onEdit }: BoardViewProps) {
+  const t = useMessages();
+  if (board.isLoading) return <Skeleton className="h-64 w-full" />;
+  if (board.isError) {
+    return (
+      <EmptyState title={t.deals.noPipelineTitle} description={t.deals.noPipelineDescription} />
+    );
+  }
+  if (!board.data) return <ErrorState title={t.common.loadError} />;
+  return (
+    <KanbanBoard
+      board={board.data}
+      canMove={canWrite}
+      canEdit={canWrite}
+      onMove={onMove}
+      onEdit={onEdit}
+    />
+  );
+}
+
+function useDealsBoard(q: string) {
+  const client = useCrm();
+  return useQuery({
+    queryKey: crmKey('deals', 'board', { q }),
+    queryFn: () => client.deals.board({ q: q || undefined }),
+    retry: false,
+  });
+}
+
+export function DealsPage() {
+  const t = useMessages();
+  const client = useCrm();
+  const invalidate = useInvalidate();
+  const canWrite = usePermission(PERM.dealsWrite);
+  const [search, setSearch] = useState('');
+  const debounced = useDebouncedValue(search);
+  const [editing, setEditing] = useState<Deal | undefined>();
+  const [formOpen, setFormOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Deal | undefined>();
+  const [conflict, setConflict] = useState(false);
+  const move = useMoveDeal(() => setConflict(true));
+
+  const board = useDealsBoard(debounced);
+
+  const list = useEntityList<Deal>({
+    resource: 'deals',
+    filters: {},
+    search: debounced,
+    sortable: SORTABLE,
+    fetcher: (params) => client.deals.list(params),
+  });
+
+  const edit = useCallback((deal?: Deal) => {
+    setEditing(deal);
+    setFormOpen(true);
+  }, []);
+  const columns = useDealColumns({ canWrite, onEdit: edit, onDelete: setDeleting });
 
   return (
     <section className="flex flex-col gap-4 p-6">
@@ -208,24 +230,12 @@ export function DealsPage() {
           <TabsTrigger value="table">{t.deals.views.table}</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="pt-4">
-          {board.isLoading ? (
-            <Skeleton className="h-64 w-full" />
-          ) : board.isError ? (
-            <EmptyState
-              title={t.deals.noPipelineTitle}
-              description={t.deals.noPipelineDescription}
-            />
-          ) : board.data ? (
-            <KanbanBoard
-              board={board.data}
-              canMove={canWrite}
-              canEdit={canWrite}
-              onMove={(deal, stageId) => move.mutate({ deal, stageId })}
-              onEdit={edit}
-            />
-          ) : (
-            <ErrorState title={t.common.loadError} />
-          )}
+          <BoardView
+            board={board}
+            canWrite={canWrite}
+            onMove={(deal, stageId) => move.mutate({ deal, stageId })}
+            onEdit={edit}
+          />
         </TabsContent>
         <TabsContent value="table" className="pt-4">
           <EntityTable<Deal>
@@ -241,19 +251,13 @@ export function DealsPage() {
       </Tabs>
       <DealFormSheet open={formOpen} onOpenChange={setFormOpen} record={editing} />
       <ConflictDialog open={conflict} onReload={() => setConflict(false)} />
-      <ConfirmDialog
-        open={deleting !== undefined}
-        onOpenChange={(open) => !open && setDeleting(undefined)}
-        title={t.common.confirmDeleteTitle}
-        description={deleting ? t.common.confirmDelete(deleting.title) : ''}
-        confirmLabel={t.common.delete}
-        tone="destructive"
-        onConfirm={async () => {
-          if (deleting) {
-            await client.deals.remove(deleting.id).catch(() => undefined);
-            await invalidate('deals', 'dashboard');
-          }
-          setDeleting(undefined);
+      <DeleteConfirm
+        target={deleting}
+        label={(deal) => deal.title}
+        onClose={() => setDeleting(undefined)}
+        onDelete={async (deal) => {
+          await client.deals.remove(deal.id).catch(() => undefined);
+          await invalidate('deals', 'dashboard');
         }}
       />
     </section>
