@@ -48,6 +48,7 @@ async function main() {
   }
   const args = publishArgs(opts);
   for (let attempt = 1; attempt <= opts.attempts; attempt += 1) {
+    // eslint-disable-next-line sonarjs/no-os-command-from-path -- herramienta de CLI de desarrollo/CI (pnpm): se resuelve por PATH a propósito (runner o equipo del dev), no se ejecuta entrada externa
     const result = spawnSync('pnpm', args, {
       encoding: 'utf8',
       shell: process.platform === 'win32',
