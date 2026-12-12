@@ -87,7 +87,7 @@ pnpm dev          # app standalone en :5173; proxy /api/crm -> :3003 y /api/auth
 
 Smoke real: compose del platform (`docker compose --profile infra --profile idp up -d`), `konnectere-auth-bff` (`.env.template`, :3001),
 `konnectere-crm-bff` (`pnpm db:migrate && pnpm build && pnpm db:seed && pnpm dev`, :3003) y `pnpm dev` aquí; entrá en `/auth/login`.
-Faltan permisos `crm:*` en el realm de dev (ver README del BFF): usá el rol `platform-admin` o un usuario local con rol de base de datos.
+El realm de dev ya define los permisos `crm:*` (ver README del BFF): `demo.admin` (`platform-admin`) accede a todo y `demo.viewer` (`crm-viewer`) sólo lee; un usuario con rol `crm-manager` también sirve, o un usuario local con rol de base de datos.
 
 | Script                             | Qué hace                                                                     |
 | ---------------------------------- | ---------------------------------------------------------------------------- |
