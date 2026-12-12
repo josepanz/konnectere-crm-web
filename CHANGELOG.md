@@ -1,3 +1,9 @@
+## [1.0.3-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.2...v1.0.3-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **docs:** aclara el alcance del README [skip] ([1b2aac6](https://github.com/josepanz/konnectere-crm-web/commit/1b2aac6a5d9cceff1c58ba44cae68d75fa5d731b))
+
 ## [1.0.2](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.1...v1.0.2) (2026-12-12)
 
 ### Bug Fixes
