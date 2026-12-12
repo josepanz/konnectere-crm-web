@@ -1,5 +1,7 @@
 // konnectere:keep
-// semantic-release: master = estable (latest), qa = next (X.Y.Z-next.N), develop = beta (X.Y.Z-beta.N).
+// Plantilla Konnectere (librerías): semantic-release. master = estable (latest), qa = next, develop = beta.
+// La publicación va por scripts/publish-with-retry.mjs (reintento ante el 409 de GitHub Packages en el
+// primer release de un paquete nuevo). Requiere el devDependency @semantic-release/exec.
 module.exports = {
   branches: [
     'master',
@@ -10,9 +12,15 @@ module.exports = {
     ['@semantic-release/commit-analyzer', { preset: 'conventionalcommits' }],
     ['@semantic-release/release-notes-generator', { preset: 'conventionalcommits' }],
     ['@semantic-release/changelog', { changelogFile: 'CHANGELOG.md' }],
-    '@semantic-release/npm',
-    // Reconstruye dist con la versión ya fijada en package.json (el manifest la incluye).
-    ['@semantic-release/exec', { prepareCmd: 'pnpm build' }],
+    ['@semantic-release/npm', { npmPublish: false }],
+    [
+      '@semantic-release/exec',
+      {
+        // Reconstruye dist con la versión ya fijada en package.json (el manifest la incluye).
+        prepareCmd: 'pnpm build',
+        publishCmd: 'node scripts/publish-with-retry.mjs ${nextRelease.channel || "latest"}',
+      },
+    ],
     [
       '@semantic-release/git',
       {

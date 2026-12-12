@@ -1,3 +1,15 @@
+## [1.0.1-next.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.0...v1.0.1-next.1) (2026-12-12)
+
+### Bug Fixes
+
+* **deps:** actualiza contracts, ui y auth-web a las últimas 1.x y agrega check:size ([42f7575](https://github.com/josepanz/konnectere-crm-web/commit/42f7575ca6dd5a34c4f47065841d0d96add2ba8e))
+
+## [1.0.1-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.0...v1.0.1-beta.1) (2026-12-12)
+
+### Bug Fixes
+
+* **deps:** actualiza contracts, ui y auth-web a las últimas 1.x y agrega check:size ([42f7575](https://github.com/josepanz/konnectere-crm-web/commit/42f7575ca6dd5a34c4f47065841d0d96add2ba8e))
+
 ## 1.0.0 (2026-12-12)
 
 ### Features
