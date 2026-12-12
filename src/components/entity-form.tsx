@@ -88,6 +88,37 @@ export function EntityForm<V extends FieldValues>(props: EntityFormProps<V>) {
   return props.open ? <EntityFormBody {...props} /> : null;
 }
 
+function ServerError({ message }: { message: string | null }) {
+  if (!message) return null;
+  return (
+    <Alert variant="destructive">
+      <AlertDescription>{message}</AlertDescription>
+    </Alert>
+  );
+}
+
+function FormActions({
+  onCancel,
+  submitting,
+  submitLabel,
+}: {
+  onCancel: () => void;
+  submitting: boolean;
+  submitLabel: string | undefined;
+}) {
+  const t = useMessages();
+  return (
+    <div className="flex justify-end gap-2 pt-2">
+      <Button type="button" variant="outline" onClick={onCancel}>
+        {t.common.cancel}
+      </Button>
+      <Button type="submit" loading={submitting}>
+        {submitLabel ?? t.common.save}
+      </Button>
+    </div>
+  );
+}
+
 function EntityFormBody<V extends FieldValues>({
   onOpenChange,
   title,
@@ -137,11 +168,7 @@ function EntityFormBody<V extends FieldValues>({
           </SheetHeader>
           <Form {...form}>
             <form onSubmit={submit} noValidate className="flex flex-col gap-4 p-4">
-              {serverError ? (
-                <Alert variant="destructive">
-                  <AlertDescription>{serverError}</AlertDescription>
-                </Alert>
-              ) : null}
+              <ServerError message={serverError} />
               {fields.map((spec) => (
                 <FormField
                   key={spec.name}
@@ -156,14 +183,11 @@ function EntityFormBody<V extends FieldValues>({
                   )}
                 />
               ))}
-              <div className="flex justify-end gap-2 pt-2">
-                <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
-                  {t.common.cancel}
-                </Button>
-                <Button type="submit" loading={form.formState.isSubmitting}>
-                  {submitLabel ?? t.common.save}
-                </Button>
-              </div>
+              <FormActions
+                onCancel={() => onOpenChange(false)}
+                submitting={form.formState.isSubmitting}
+                submitLabel={submitLabel}
+              />
             </form>
           </Form>
         </SheetContent>
@@ -173,118 +197,182 @@ function EntityFormBody<V extends FieldValues>({
   );
 }
 
+type InputKind = 'text' | 'email' | 'url' | 'number' | 'datetime';
+
+type SpecOf<V extends FieldValues, K extends FieldSpec<V>['kind']> = Extract<
+  FieldSpec<V>,
+  { kind: K }
+>;
+
 interface ControlProps<V extends FieldValues> {
   spec: FieldSpec<V>;
-  field: {
-    value: unknown;
-    onChange: (value: unknown) => void;
-    onBlur: () => void;
-    name: string;
-    ref: React.Ref<never>;
-  };
+  field: FieldBinding;
+}
+
+interface FieldBinding {
+  value: unknown;
+  onChange: (value: unknown) => void;
+  onBlur: () => void;
+  name: string;
+  ref: React.Ref<never>;
+}
+
+function TextareaControl({ field, text }: { field: FieldBinding; text: string }) {
+  return (
+    <FormControl>
+      <Textarea
+        rows={4}
+        value={text}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+        name={field.name}
+      />
+    </FormControl>
+  );
+}
+
+function SelectControl<V extends FieldValues>({
+  spec,
+  field,
+  text,
+}: {
+  spec: SpecOf<V, 'select'>;
+  field: FieldBinding;
+  text: string;
+}) {
+  const t = useMessages();
+  return (
+    <Select
+      value={text === '' ? EMPTY : text}
+      onValueChange={(v) => field.onChange(v === EMPTY ? '' : v)}
+    >
+      <FormControl>
+        <SelectTrigger>
+          <SelectValue placeholder={t.common.select} />
+        </SelectTrigger>
+      </FormControl>
+      <SelectContent>
+        {spec.allowEmpty ? <SelectItem value={EMPTY}>{t.common.none}</SelectItem> : null}
+        {spec.options.map((o) => (
+          <SelectItem key={o.value} value={o.value}>
+            {o.label}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  );
+}
+
+function ComboboxControl<V extends FieldValues>({
+  spec,
+  field,
+  text,
+}: {
+  spec: SpecOf<V, 'combobox'>;
+  field: FieldBinding;
+  text: string;
+}) {
+  const t = useMessages();
+  return (
+    <FormControl>
+      <Combobox
+        options={spec.options}
+        {...(text ? { value: text } : {})}
+        onValueChange={(v) => field.onChange(v ?? '')}
+        placeholder={t.common.select}
+        searchPlaceholder={t.common.search}
+        emptyText={t.common.noResults}
+      />
+    </FormControl>
+  );
+}
+
+function DateControl({ field, text }: { field: FieldBinding; text: string }) {
+  const t = useMessages();
+  return (
+    <FormControl>
+      <DatePicker
+        {...(parseDateOnly(text) ? { value: parseDateOnly(text) as Date } : {})}
+        onChange={(d) => field.onChange(toDateOnly(d) ?? '')}
+        placeholder={t.common.pickDate}
+      />
+    </FormControl>
+  );
+}
+
+function TagsControl<V extends FieldValues>({
+  spec,
+  field,
+}: {
+  spec: SpecOf<V, 'tags'>;
+  field: FieldBinding;
+}) {
+  const t = useMessages();
+  const selected = Array.isArray(field.value) ? (field.value as string[]) : [];
+  return (
+    <div role="group" aria-label={spec.label} className="flex flex-wrap gap-3">
+      {spec.options.length === 0 ? (
+        <span className="text-sm text-muted-foreground">{t.common.noTags}</span>
+      ) : null}
+      {spec.options.map((o) => (
+        <label key={o.value} className="flex items-center gap-2 text-sm">
+          <Checkbox
+            checked={selected.includes(o.value)}
+            onCheckedChange={(checked) =>
+              field.onChange(
+                checked ? [...selected, o.value] : selected.filter((id) => id !== o.value),
+              )
+            }
+          />
+          {o.label}
+        </label>
+      ))}
+    </div>
+  );
+}
+
+function inputType(kind: InputKind): string {
+  if (kind === 'datetime') return 'datetime-local';
+  return kind === 'number' ? 'text' : kind;
+}
+
+function InputControl({
+  kind,
+  field,
+  text,
+}: {
+  kind: InputKind;
+  field: FieldBinding;
+  text: string;
+}) {
+  return (
+    <FormControl>
+      <Input
+        type={inputType(kind)}
+        inputMode={kind === 'number' ? 'decimal' : undefined}
+        value={text}
+        onChange={field.onChange}
+        onBlur={field.onBlur}
+        name={field.name}
+      />
+    </FormControl>
+  );
 }
 
 function FieldControl<V extends FieldValues>({ spec, field }: ControlProps<V>) {
-  const t = useMessages();
   const text = typeof field.value === 'string' ? field.value : '';
   switch (spec.kind) {
     case 'textarea':
-      return (
-        <FormControl>
-          <Textarea
-            rows={4}
-            value={text}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            name={field.name}
-          />
-        </FormControl>
-      );
+      return <TextareaControl field={field} text={text} />;
     case 'select':
-      return (
-        <Select
-          value={text === '' ? EMPTY : text}
-          onValueChange={(v) => field.onChange(v === EMPTY ? '' : v)}
-        >
-          <FormControl>
-            <SelectTrigger>
-              <SelectValue placeholder={t.common.select} />
-            </SelectTrigger>
-          </FormControl>
-          <SelectContent>
-            {spec.allowEmpty ? <SelectItem value={EMPTY}>{t.common.none}</SelectItem> : null}
-            {spec.options.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      );
+      return <SelectControl spec={spec} field={field} text={text} />;
     case 'combobox':
-      return (
-        <FormControl>
-          <Combobox
-            options={spec.options}
-            {...(text ? { value: text } : {})}
-            onValueChange={(v) => field.onChange(v ?? '')}
-            placeholder={t.common.select}
-            searchPlaceholder={t.common.search}
-            emptyText={t.common.noResults}
-          />
-        </FormControl>
-      );
+      return <ComboboxControl spec={spec} field={field} text={text} />;
     case 'date':
-      return (
-        <FormControl>
-          <DatePicker
-            {...(parseDateOnly(text) ? { value: parseDateOnly(text) as Date } : {})}
-            onChange={(d) => field.onChange(toDateOnly(d) ?? '')}
-            placeholder={t.common.pickDate}
-          />
-        </FormControl>
-      );
-    case 'tags': {
-      const selected = Array.isArray(field.value) ? (field.value as string[]) : [];
-      return (
-        <div role="group" aria-label={spec.label} className="flex flex-wrap gap-3">
-          {spec.options.length === 0 ? (
-            <span className="text-sm text-muted-foreground">{t.common.noTags}</span>
-          ) : null}
-          {spec.options.map((o) => (
-            <label key={o.value} className="flex items-center gap-2 text-sm">
-              <Checkbox
-                checked={selected.includes(o.value)}
-                onCheckedChange={(checked) =>
-                  field.onChange(
-                    checked ? [...selected, o.value] : selected.filter((id) => id !== o.value),
-                  )
-                }
-              />
-              {o.label}
-            </label>
-          ))}
-        </div>
-      );
-    }
+      return <DateControl field={field} text={text} />;
+    case 'tags':
+      return <TagsControl spec={spec} field={field} />;
     default:
-      return (
-        <FormControl>
-          <Input
-            type={
-              spec.kind === 'datetime'
-                ? 'datetime-local'
-                : spec.kind === 'number'
-                  ? 'text'
-                  : spec.kind
-            }
-            inputMode={spec.kind === 'number' ? 'decimal' : undefined}
-            value={text}
-            onChange={field.onChange}
-            onBlur={field.onBlur}
-            name={field.name}
-          />
-        </FormControl>
-      );
+      return <InputControl kind={spec.kind} field={field} text={text} />;
   }
 }

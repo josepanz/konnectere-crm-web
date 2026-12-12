@@ -1,16 +1,11 @@
 import { usePermission } from '@konnectere/auth-web';
-import {
-  Button,
-  ConfirmDialog,
-  createDataTableColumns,
-  PageHeader,
-  type DataTableColumn,
-} from '@konnectere/ui';
-import { useMemo, useState } from 'react';
+import { Button, createDataTableColumns, PageHeader, type DataTableColumn } from '@konnectere/ui';
+import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import { useCrm, useDebouncedValue, useEntityList, useInvalidate } from '../api/hooks';
 import type { Contact } from '../api/types';
 import { TagBadges } from '../components/bits';
+import { DeleteConfirm, RowActions } from '../components/row-actions';
 import { EntityTable } from '../components/entity-table';
 import { ContactFormSheet } from '../components/form-sheets';
 import { ImportDialog } from '../components/import-dialog';
@@ -21,28 +16,15 @@ import { PERM } from '../lib/permissions';
 const col = createDataTableColumns<Contact>();
 const SORTABLE = ['name', 'createdAt', 'updatedAt'] as const;
 
-export function ContactsPage() {
+interface ColumnActions {
+  canWrite: boolean;
+  onEdit: (contact: Contact) => void;
+  onDelete: (contact: Contact) => void;
+}
+
+function useContactColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
   const t = useMessages();
-  const client = useCrm();
-  const invalidate = useInvalidate();
-  const canWrite = usePermission(PERM.contactsWrite);
-  const canImport = usePermission(PERM.importWrite);
-  const [search, setSearch] = useState('');
-  const debounced = useDebouncedValue(search);
-  const [editing, setEditing] = useState<Contact | undefined>();
-  const [formOpen, setFormOpen] = useState(false);
-  const [importOpen, setImportOpen] = useState(false);
-  const [deleting, setDeleting] = useState<Contact | undefined>();
-
-  const list = useEntityList<Contact>({
-    resource: 'contacts',
-    filters: {},
-    search: debounced,
-    sortable: SORTABLE,
-    fetcher: (params) => client.contacts.list(params),
-  });
-
-  const columns = useMemo<DataTableColumn<Contact>[]>(
+  return useMemo<DataTableColumn<Contact>[]>(
     () =>
       col.columns([
         col.accessor('name', {
@@ -85,34 +67,46 @@ export function ContactsPage() {
         col.display({
           id: 'actions',
           header: () => <span className="sr-only">{t.common.actions}</span>,
-          cell: ({ row }) =>
-            canWrite ? (
-              <div className="flex justify-end gap-1">
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.edit} ${row.original.name}`}
-                  onClick={() => {
-                    setEditing(row.original);
-                    setFormOpen(true);
-                  }}
-                >
-                  {t.common.edit}
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  aria-label={`${t.common.delete} ${row.original.name}`}
-                  onClick={() => setDeleting(row.original)}
-                >
-                  {t.common.delete}
-                </Button>
-              </div>
-            ) : null,
+          cell: ({ row }) => (
+            <RowActions
+              canWrite={canWrite}
+              name={row.original.name}
+              onEdit={() => onEdit(row.original)}
+              onDelete={() => onDelete(row.original)}
+            />
+          ),
         }),
       ]),
-    [t, canWrite],
+    [t, canWrite, onEdit, onDelete],
   );
+}
+
+export function ContactsPage() {
+  const t = useMessages();
+  const client = useCrm();
+  const invalidate = useInvalidate();
+  const canWrite = usePermission(PERM.contactsWrite);
+  const canImport = usePermission(PERM.importWrite);
+  const [search, setSearch] = useState('');
+  const debounced = useDebouncedValue(search);
+  const [editing, setEditing] = useState<Contact | undefined>();
+  const [formOpen, setFormOpen] = useState(false);
+  const [importOpen, setImportOpen] = useState(false);
+  const [deleting, setDeleting] = useState<Contact | undefined>();
+
+  const list = useEntityList<Contact>({
+    resource: 'contacts',
+    filters: {},
+    search: debounced,
+    sortable: SORTABLE,
+    fetcher: (params) => client.contacts.list(params),
+  });
+
+  const edit = useCallback((contact: Contact) => {
+    setEditing(contact);
+    setFormOpen(true);
+  }, []);
+  const columns = useContactColumns({ canWrite, onEdit: edit, onDelete: setDeleting });
 
   return (
     <section className="flex flex-col gap-4 p-6">
@@ -155,19 +149,13 @@ export function ContactsPage() {
       />
       <ContactFormSheet open={formOpen} onOpenChange={setFormOpen} record={editing} />
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} />
-      <ConfirmDialog
-        open={deleting !== undefined}
-        onOpenChange={(open) => !open && setDeleting(undefined)}
-        title={t.common.confirmDeleteTitle}
-        description={deleting ? t.common.confirmDelete(deleting.name) : ''}
-        confirmLabel={t.common.delete}
-        tone="destructive"
-        onConfirm={async () => {
-          if (deleting) {
-            await client.contacts.remove(deleting.id).catch(() => undefined);
-            await invalidate('contacts', 'deals', 'dashboard');
-          }
-          setDeleting(undefined);
+      <DeleteConfirm
+        target={deleting}
+        label={(contact) => contact.name}
+        onClose={() => setDeleting(undefined)}
+        onDelete={async (contact) => {
+          await client.contacts.remove(contact.id).catch(() => undefined);
+          await invalidate('contacts', 'deals', 'dashboard');
         }}
       />
     </section>

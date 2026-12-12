@@ -26,6 +26,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { Board, Deal } from '../api/types';
 import { useMessages } from '../i18n/i18n';
+import { stageBadgeVariant } from './bits';
 import { formatDate, formatMoney } from '../lib/format';
 import { crmPaths } from '../lib/paths';
 
@@ -155,17 +156,7 @@ function Column({
     >
       <header className="flex items-center justify-between px-1">
         <h3 className="text-sm font-semibold">{column.stage.name}</h3>
-        <Badge
-          variant={
-            column.stage.kind === 'WON'
-              ? 'success'
-              : column.stage.kind === 'LOST'
-                ? 'destructive'
-                : 'secondary'
-          }
-        >
-          {column.count}
-        </Badge>
+        <Badge variant={stageBadgeVariant(column.stage.kind)}>{column.count}</Badge>
       </header>
       <ul className="flex min-h-16 flex-col gap-2">
         {column.deals.map((deal) => (
@@ -179,10 +170,7 @@ function Column({
   );
 }
 
-/** Tablero kanban por etapa con drag & drop accesible (puntero y teclado) y alternativa con selector. */
-export function KanbanBoard({ board, canMove, canEdit, onMove, onEdit }: KanbanBoardProps) {
-  const t = useMessages();
-  const [activeId, setActiveId] = useState<string | undefined>();
+function useBoardIndex(board: Board) {
   const stageIds = useMemo(() => board.columns.map((c) => c.stage.id), [board]);
   const dealsById = useMemo(() => {
     const map = new Map<string, Deal>();
@@ -193,37 +181,42 @@ export function KanbanBoard({ board, canMove, canEdit, onMove, onEdit }: KanbanB
     (id: unknown) => board.columns.find((c) => c.stage.id === id)?.stage.name ?? '',
     [board],
   );
+  return { stageIds, dealsById, stageName };
+}
 
+function useAnnouncements(
+  dealsById: Map<string, Deal>,
+  stageName: (id: unknown) => string,
+): Announcements {
+  const t = useMessages();
+  return useMemo(() => {
+    const title = (id: unknown) => dealsById.get(String(id))?.title ?? '';
+    const announce = t.deals.kanban.announce;
+    return {
+      onDragStart: ({ active }) => announce.start(title(active.id)),
+      onDragOver: ({ active, over }) =>
+        over ? announce.over(title(active.id), stageName(over.id)) : undefined,
+      onDragEnd: ({ active, over }) =>
+        over
+          ? announce.end(title(active.id), stageName(over.id))
+          : announce.cancel(title(active.id)),
+      onDragCancel: ({ active }) => announce.cancel(title(active.id)),
+    };
+  }, [t, dealsById, stageName]);
+}
+
+/** Tablero kanban por etapa con drag & drop accesible (puntero y teclado) y alternativa con selector. */
+export function KanbanBoard({ board, canMove, canEdit, onMove, onEdit }: KanbanBoardProps) {
+  const t = useMessages();
+  const [activeId, setActiveId] = useState<string | undefined>();
+  const { stageIds, dealsById, stageName } = useBoardIndex(board);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
     useSensor(KeyboardSensor, {
       coordinateGetter: columnCoordinateGetter(stageIds, (id) => dealsById.get(id)?.stageId),
     }),
   );
-
-  const announcements: Announcements = useMemo(
-    () => ({
-      onDragStart: ({ active }) =>
-        t.deals.kanban.announce.start(dealsById.get(String(active.id))?.title ?? ''),
-      onDragOver: ({ active, over }) =>
-        over
-          ? t.deals.kanban.announce.over(
-              dealsById.get(String(active.id))?.title ?? '',
-              stageName(over.id),
-            )
-          : undefined,
-      onDragEnd: ({ active, over }) =>
-        over
-          ? t.deals.kanban.announce.end(
-              dealsById.get(String(active.id))?.title ?? '',
-              stageName(over.id),
-            )
-          : t.deals.kanban.announce.cancel(dealsById.get(String(active.id))?.title ?? ''),
-      onDragCancel: ({ active }) =>
-        t.deals.kanban.announce.cancel(dealsById.get(String(active.id))?.title ?? ''),
-    }),
-    [t, dealsById, stageName],
-  );
+  const announcements = useAnnouncements(dealsById, stageName);
 
   const handleEnd = (event: DragEndEvent) => {
     setActiveId(undefined);

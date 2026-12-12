@@ -80,11 +80,18 @@ function resource<T>(http: HttpClient, path: string): Resource<T> {
   };
 }
 
+/** Quita las barras finales sin regex (evita backtracking superlineal). */
+function trimTrailingSlashes(value: string): string {
+  let end = value.length;
+  while (end > 0 && value[end - 1] === '/') end -= 1;
+  return value.slice(0, end);
+}
+
 /** Cliente tipado del BFF de CRM. */
 export function createCrmClient(options: { baseUrl?: string; http?: HttpClient } = {}): CrmClient {
   const http =
     options.http ?? createFetchHttpClient({ baseUrl: options.baseUrl ?? DEFAULT_CRM_BASE_URL });
-  const base = http.baseUrl.replace(/\/+$/, '');
+  const base = trimTrailingSlashes(http.baseUrl);
   const timeline = (path: string) => (id: string, cursor?: string) =>
     http.get<Page<Activity>>(`${path}/${id}/timeline`, { query: clean({ cursor, limit: 25 }) });
 
