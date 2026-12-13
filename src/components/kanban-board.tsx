@@ -25,9 +25,9 @@ import {
 import { useCallback, useMemo, useState } from 'react';
 import { Link } from 'react-router';
 import type { Board, Deal } from '../api/types';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
+import { useFormat } from '../i18n/use-format';
 import { stageBadgeVariant } from './bits';
-import { formatDate, formatMoney } from '../lib/format';
 import { crmPaths } from '../lib/paths';
 
 export interface KanbanBoardProps {
@@ -78,7 +78,8 @@ function DealCard({
   onMove: KanbanBoardProps['onMove'];
   onEdit: KanbanBoardProps['onEdit'];
 }) {
-  const t = useMessages();
+  const t = useCrmT();
+  const fmt = useFormat();
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, isDragging } = useDraggable({
     id: deal.id,
     disabled: !canMove,
@@ -95,7 +96,7 @@ function DealCard({
       {...(canMove ? { ...attributes, ...listeners } : {})}
     >
       <span className="text-sm font-medium">{deal.title}</span>
-      <span className="text-sm">{formatMoney(deal.amount, deal.currency)}</span>
+      <span className="text-sm">{fmt.money(deal.amount, deal.currency)}</span>
       <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
         <Badge variant="outline">{deal.probability}%</Badge>
         {deal.company ? (
@@ -103,14 +104,17 @@ function DealCard({
             {deal.company.name}
           </Link>
         ) : null}
-        {deal.expectedCloseDate ? <span>{formatDate(deal.expectedCloseDate)}</span> : null}
+        {deal.expectedCloseDate ? <span>{fmt.date(deal.expectedCloseDate)}</span> : null}
       </span>
       {canMove ? (
         <Select
           value={deal.stageId}
           onValueChange={(stageId) => stageId !== deal.stageId && onMove(deal, stageId)}
         >
-          <SelectTrigger aria-label={t.deals.kanban.moveTo(deal.title)} className="h-8 text-xs">
+          <SelectTrigger
+            aria-label={t('deals.kanban.moveTo', { title: deal.title })}
+            className="h-8 text-xs"
+          >
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -124,7 +128,7 @@ function DealCard({
       ) : null}
       {canEdit ? (
         <Button size="sm" variant="ghost" className="self-start" onClick={() => onEdit(deal)}>
-          {t.common.edit}
+          {t('common.edit')}
         </Button>
       ) : null}
     </li>
@@ -144,7 +148,7 @@ function Column({
   onMove: KanbanBoardProps['onMove'];
   onEdit: KanbanBoardProps['onEdit'];
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   const { setNodeRef, isOver } = useDroppable({ id: column.stage.id });
   return (
     <section
@@ -163,7 +167,7 @@ function Column({
           <DealCard key={deal.id} deal={deal} {...cardProps} />
         ))}
         {column.deals.length === 0 ? (
-          <li className="px-1 text-xs text-muted-foreground">{t.deals.kanban.emptyColumn}</li>
+          <li className="px-1 text-xs text-muted-foreground">{t('deals.kanban.emptyColumn')}</li>
         ) : null}
       </ul>
     </section>
@@ -188,26 +192,27 @@ function useAnnouncements(
   dealsById: Map<string, Deal>,
   stageName: (id: unknown) => string,
 ): Announcements {
-  const t = useMessages();
+  const t = useCrmT();
   return useMemo(() => {
     const title = (id: unknown) => dealsById.get(String(id))?.title ?? '';
-    const announce = t.deals.kanban.announce;
     return {
-      onDragStart: ({ active }) => announce.start(title(active.id)),
+      onDragStart: ({ active }) => t('deals.kanban.announce.start', { title: title(active.id) }),
       onDragOver: ({ active, over }) =>
-        over ? announce.over(title(active.id), stageName(over.id)) : undefined,
+        over
+          ? t('deals.kanban.announce.over', { title: title(active.id), stage: stageName(over.id) })
+          : undefined,
       onDragEnd: ({ active, over }) =>
         over
-          ? announce.end(title(active.id), stageName(over.id))
-          : announce.cancel(title(active.id)),
-      onDragCancel: ({ active }) => announce.cancel(title(active.id)),
+          ? t('deals.kanban.announce.end', { title: title(active.id), stage: stageName(over.id) })
+          : t('deals.kanban.announce.cancel', { title: title(active.id) }),
+      onDragCancel: ({ active }) => t('deals.kanban.announce.cancel', { title: title(active.id) }),
     };
   }, [t, dealsById, stageName]);
 }
 
 /** Tablero kanban por etapa con drag & drop accesible (puntero y teclado) y alternativa con selector. */
 export function KanbanBoard({ board, canMove, canEdit, onMove, onEdit }: KanbanBoardProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const [activeId, setActiveId] = useState<string | undefined>();
   const { stageIds, dealsById, stageName } = useBoardIndex(board);
   const sensors = useSensors(
@@ -234,7 +239,7 @@ export function KanbanBoard({ board, canMove, canEdit, onMove, onEdit }: KanbanB
       collisionDetection={closestCenter}
       accessibility={{
         announcements,
-        screenReaderInstructions: { draggable: t.deals.kanban.instructions },
+        screenReaderInstructions: { draggable: t('deals.kanban.instructions') },
       }}
       onDragStart={(e: DragStartEvent) => setActiveId(String(e.active.id))}
       onDragEnd={handleEnd}

@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { crmKey, useCrm, useInvalidate, usePipelines } from '../api/hooks';
 import type { Activity, Company, Contact, Deal } from '../api/types';
 import { COMPANY_SIZES } from '../api/types';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { toLocalInput } from '../lib/format';
 import {
   activitySchema,
@@ -59,7 +59,7 @@ const companyDefaults = (c?: Company): CompanyValues => {
 };
 
 export function CompanyFormSheet({ open, onOpenChange, record }: SheetProps<Company>) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const tags = useTagOptions();
@@ -67,25 +67,25 @@ export function CompanyFormSheet({ open, onOpenChange, record }: SheetProps<Comp
     <EntityForm<CompanyValues>
       open={open}
       onOpenChange={onOpenChange}
-      title={record ? t.companies.edit : t.companies.new}
+      title={record ? t('companies.edit') : t('companies.new')}
       schema={companySchema(t)}
       defaultValues={companyDefaults(record)}
       fields={[
-        { name: 'name', label: t.companies.fields.name, kind: 'text' },
-        { name: 'taxId', label: t.companies.fields.taxId, kind: 'text' },
-        { name: 'industry', label: t.companies.fields.industry, kind: 'text' },
+        { name: 'name', label: t('companies.fields.name'), kind: 'text' },
+        { name: 'taxId', label: t('companies.fields.taxId'), kind: 'text' },
+        { name: 'industry', label: t('companies.fields.industry'), kind: 'text' },
         {
           name: 'size',
-          label: t.companies.fields.size,
+          label: t('companies.fields.size'),
           kind: 'select',
           allowEmpty: true,
-          options: COMPANY_SIZES.map((s) => ({ value: s, label: t.companies.sizes[s] })),
+          options: COMPANY_SIZES.map((s) => ({ value: s, label: t(`companies.sizes.${s}`) })),
         },
-        { name: 'website', label: t.companies.fields.website, kind: 'url' },
-        { name: 'address', label: t.companies.fields.address, kind: 'text' },
-        { name: 'city', label: t.companies.fields.city, kind: 'text' },
-        { name: 'country', label: t.companies.fields.country, kind: 'text' },
-        { name: 'tagIds', label: t.common.tags, kind: 'tags', options: tags },
+        { name: 'website', label: t('companies.fields.website'), kind: 'url' },
+        { name: 'address', label: t('companies.fields.address'), kind: 'text' },
+        { name: 'city', label: t('companies.fields.city'), kind: 'text' },
+        { name: 'country', label: t('companies.fields.country'), kind: 'text' },
+        { name: 'tagIds', label: t('common.tags'), kind: 'tags', options: tags },
       ]}
       onSubmit={async (values) => {
         const body = toCompanyBody(values);
@@ -111,7 +111,7 @@ const contactDefaults = (c?: Contact): ContactValues => ({
 });
 
 export function ContactFormSheet({ open, onOpenChange, record }: SheetProps<Contact>) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const tags = useTagOptions();
@@ -120,21 +120,21 @@ export function ContactFormSheet({ open, onOpenChange, record }: SheetProps<Cont
     <EntityForm<ContactValues>
       open={open}
       onOpenChange={onOpenChange}
-      title={record ? t.contacts.edit : t.contacts.new}
+      title={record ? t('contacts.edit') : t('contacts.new')}
       schema={contactSchema(t)}
       defaultValues={contactDefaults(record)}
       fields={[
-        { name: 'name', label: t.contacts.fields.name, kind: 'text' },
-        { name: 'email', label: t.contacts.fields.email, kind: 'email' },
-        { name: 'phone', label: t.contacts.fields.phone, kind: 'text' },
-        { name: 'jobTitle', label: t.contacts.fields.jobTitle, kind: 'text' },
+        { name: 'name', label: t('contacts.fields.name'), kind: 'text' },
+        { name: 'email', label: t('contacts.fields.email'), kind: 'email' },
+        { name: 'phone', label: t('contacts.fields.phone'), kind: 'text' },
+        { name: 'jobTitle', label: t('contacts.fields.jobTitle'), kind: 'text' },
         {
           name: 'companyId',
-          label: t.contacts.fields.company,
+          label: t('contacts.fields.company'),
           kind: 'combobox',
           options: companies,
         },
-        { name: 'tagIds', label: t.common.tags, kind: 'tags', options: tags },
+        { name: 'tagIds', label: t('common.tags'), kind: 'tags', options: tags },
       ]}
       onSubmit={async (values) => {
         const body = toContactBody(values);
@@ -182,7 +182,7 @@ export function DealFormSheet({
   companyId,
   contactId,
 }: SheetProps<Deal> & { companyId?: string; contactId?: string }) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const queryClient = useQueryClient();
@@ -198,27 +198,37 @@ export function DealFormSheet({
     <EntityForm<DealValues>
       open={open}
       onOpenChange={onOpenChange}
-      title={record ? t.deals.edit : t.deals.new}
+      title={record ? t('deals.edit') : t('deals.new')}
       schema={dealSchema(t)}
       defaultValues={dealDefaults(record, pipeline?.stages[0]?.id, companyId, contactId)}
       fields={[
-        { name: 'title', label: t.deals.fields.title, kind: 'text' },
-        { name: 'amount', label: t.deals.fields.amount, kind: 'number' },
-        { name: 'currency', label: t.deals.fields.currency, kind: 'text' },
+        { name: 'title', label: t('deals.fields.title'), kind: 'text' },
+        { name: 'amount', label: t('deals.fields.amount'), kind: 'number' },
+        { name: 'currency', label: t('deals.fields.currency'), kind: 'text' },
         ...(record
           ? []
           : [
               {
                 name: 'stageId' as const,
-                label: t.deals.fields.stage,
+                label: t('deals.fields.stage'),
                 kind: 'select' as const,
                 options: (pipeline?.stages ?? []).map((s) => ({ value: s.id, label: s.name })),
               },
             ]),
-        { name: 'companyId', label: t.deals.fields.company, kind: 'combobox', options: companies },
-        { name: 'contactId', label: t.deals.fields.contact, kind: 'combobox', options: contacts },
-        { name: 'expectedCloseDate', label: t.deals.fields.expectedCloseDate, kind: 'date' },
-        { name: 'tagIds', label: t.common.tags, kind: 'tags', options: tags },
+        {
+          name: 'companyId',
+          label: t('deals.fields.company'),
+          kind: 'combobox',
+          options: companies,
+        },
+        {
+          name: 'contactId',
+          label: t('deals.fields.contact'),
+          kind: 'combobox',
+          options: contacts,
+        },
+        { name: 'expectedCloseDate', label: t('deals.fields.expectedCloseDate'), kind: 'date' },
+        { name: 'tagIds', label: t('common.tags'), kind: 'tags', options: tags },
       ]}
       onSubmit={async (values) => {
         const { stageId: _stage, ...rest } = toDealBody(values);
@@ -271,7 +281,7 @@ export function ActivityFormSheet({
 }: SheetProps<Activity> & {
   context?: { companyId?: string; contactId?: string; dealId?: string };
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const companies = useRelationOptions('companies', open);
@@ -280,31 +290,31 @@ export function ActivityFormSheet({
     <EntityForm<ActivityValues>
       open={open}
       onOpenChange={onOpenChange}
-      title={record ? t.activities.edit : t.activities.new}
+      title={record ? t('activities.edit') : t('activities.new')}
       schema={activitySchema(t)}
       defaultValues={activityDefaults(record, context)}
       fields={[
         {
           name: 'type',
-          label: t.activities.fields.type,
+          label: t('activities.fields.type'),
           kind: 'select',
           options: (['CALL', 'MEETING', 'TASK', 'NOTE'] as const).map((v) => ({
             value: v,
-            label: t.activities.types[v],
+            label: t(`activities.types.${v}`),
           })),
         },
-        { name: 'subject', label: t.activities.fields.subject, kind: 'text' },
-        { name: 'dueAt', label: t.activities.fields.dueAt, kind: 'datetime' },
-        { name: 'notes', label: t.activities.fields.notes, kind: 'textarea' },
+        { name: 'subject', label: t('activities.fields.subject'), kind: 'text' },
+        { name: 'dueAt', label: t('activities.fields.dueAt'), kind: 'datetime' },
+        { name: 'notes', label: t('activities.fields.notes'), kind: 'textarea' },
         {
           name: 'companyId',
-          label: t.activities.fields.company,
+          label: t('activities.fields.company'),
           kind: 'combobox',
           options: companies,
         },
         {
           name: 'contactId',
-          label: t.activities.fields.contact,
+          label: t('activities.fields.contact'),
           kind: 'combobox',
           options: contacts,
         },

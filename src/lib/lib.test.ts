@@ -3,8 +3,8 @@ import { http, HttpResponse } from 'msw';
 import { describe, expect, it, vi } from 'vitest';
 import { createCrmClient } from '../api/client';
 import { isConflict, sortParam } from '../api/hooks';
-import { en, es } from '../i18n/messages';
-import { messagesFor as forLocale } from '../i18n/i18n';
+import { crmText } from '../i18n/i18n';
+import { crmMessages } from '../i18n/messages';
 import { db, server } from '../test/bff';
 import { setupBffServer } from '../test/setup-msw';
 import {
@@ -61,15 +61,19 @@ describe('hooks utilitarios e i18n', () => {
     expect(isConflict(new Error('x'))).toBe(false);
   });
 
-  it('catálogos es/en con las mismas claves y fallback a es', () => {
-    const keys = (o: object): string[] =>
-      Object.entries(o).flatMap(([k, v]) =>
-        typeof v === 'object' ? keys(v as object).map((s) => `${k}.${s}`) : [k],
-      );
-    expect(keys(en)).toEqual(keys(es));
-    expect(forLocale('en-US').nav.deals).toBe('Deals');
-    expect(forLocale('fr').nav.deals).toBe('Oportunidades');
-    expect(en.import.summary(1, 2, 3, 4)).toContain('1 rows');
+  it('catálogos es/en con las mismas claves y placeholders', () => {
+    const { es, en } = crmMessages.messages;
+    expect(Object.keys(en ?? {}).sort()).toEqual(Object.keys(es ?? {}).sort());
+    const placeholders = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort();
+    for (const [key, text] of Object.entries(es ?? {})) {
+      expect(placeholders(en?.[key] ?? ''), key).toEqual(placeholders(text));
+    }
+  });
+
+  it('crmText resuelve fuera de React con fallback a es', () => {
+    expect(crmText('en-US', 'nav.deals')).toBe('Deals');
+    expect(crmText('fr', 'nav.deals')).toBe('Oportunidades');
+    expect(crmText('es', 'no.existe')).toBe('no.existe');
   });
 });
 

@@ -29,7 +29,7 @@ flowchart TD
 
 Notas:
 
-- `RequireAuth` redirige; `RequirePermission` no redirige, muestra un 403 en la misma página. La pantalla de 403 es la de `@konnectere/auth-web` (`guard.forbiddenTitle`). El CRM tiene sus propias claves `forbiddenTitle`/`forbiddenDescription` en `src/i18n/messages*.ts`, pero **no se usan** en ningún componente (ver bugs).
+- `RequireAuth` redirige; `RequirePermission` no redirige, muestra un 403 en la misma página. La pantalla de 403 es la de `@konnectere/auth-web` (`guard.forbiddenTitle`).
 - Mientras la sesión carga, `RequirePermission` no renderiza nada.
 - Ocultar un botón no es seguridad: el BFF vuelve a validar cada permiso.
 - En el `dev/main.tsx` del repo, el layout muestra sólo los enlaces de navegación cuyo permiso tiene el usuario (`hasPermission(item.permission)`).

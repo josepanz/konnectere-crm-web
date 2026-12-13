@@ -1,8 +1,8 @@
 import { Badge } from '@konnectere/ui';
 import { useQuery } from '@tanstack/react-query';
 import { crmKey, useCrm } from '../api/hooks';
+import { useFormat } from '../i18n/use-format';
 import type { Money, TagRef } from '../api/types';
-import { formatMoney } from '../lib/format';
 import type { Option } from './entity-form';
 
 export function TagBadges({ tags }: { tags: readonly TagRef[] }) {
@@ -20,11 +20,12 @@ export function TagBadges({ tags }: { tags: readonly TagRef[] }) {
 
 /** Lista de montos por moneda (los KPIs no convierten entre monedas). */
 export function MoneyList({ amounts, empty = '—' }: { amounts: readonly Money[]; empty?: string }) {
+  const fmt = useFormat();
   if (amounts.length === 0) return <span>{empty}</span>;
   return (
     <span className="flex flex-col">
       {amounts.map((m) => (
-        <span key={m.currency}>{formatMoney(m.amount, m.currency)}</span>
+        <span key={m.currency}>{fmt.money(m.amount, m.currency)}</span>
       ))}
     </span>
   );
