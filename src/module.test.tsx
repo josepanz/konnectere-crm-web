@@ -66,6 +66,24 @@ describe('manifest crmModule', () => {
     setModuleHttp(undefined);
     setLocale(undefined);
   });
+
+  it('init reconstruye la navegación según ctx.i18n.locale', async () => {
+    const ctx = {
+      http: { baseUrl: '/api/crm/v1', get: async () => ({}) } as never,
+      env: {},
+      events: { emit: () => undefined, on: () => () => undefined } as never,
+      session: { current: () => null, can: () => false, subscribe: () => () => undefined },
+    };
+    await crmModule.init?.({ ...ctx, i18n: { locale: 'en' } });
+    expect(crmModule.navigation[0]?.children?.[0]?.label).toBe('Dashboard');
+    expect(crmModule.navigation[0]?.children?.[1]?.label).toBe('Companies');
+    await crmModule.init?.(ctx);
+    expect(crmModule.navigation[0]?.children?.[0]?.label).toBe('Panel');
+    const { setModuleHttp } = await import('./api/default-client');
+    const { setLocale } = await import('./i18n/i18n');
+    setModuleHttp(undefined);
+    setLocale(undefined);
+  });
 });
 
 function mount(route: string) {

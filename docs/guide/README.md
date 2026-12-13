@@ -33,13 +33,12 @@ flowchart LR
 
 ## Hallazgos conocidos
 
-Detectados al leer el código para esta guía. Los de borrado silencioso, error del kanban, promesas de completar actividades y título del dev ya están corregidos y se documentan en `pantallas.md`.
+Detectados al leer el código para esta guía. Los de borrado silencioso, error del kanban, promesas de completar actividades y título del dev ya están corregidos y se documentan en `pantallas.md`; la navegación ya sigue `ctx.i18n.locale` (se reconstruye en `init`).
 
-1. **Navegación en un idioma fijo.** `src/module.tsx` calcula las etiquetas del menú con `messagesFor('es')` al cargar el módulo; con `ctx.i18n.locale = 'en'` el menú sigue en español.
-2. **Estados vacíos durante carga o error en detalle.** `entity-detail.tsx`: las tabs Oportunidades y Actividades muestran el vacío mientras `data` es `undefined` (carga o error), sin `Skeleton` ni `ErrorState`.
-3. **Combobox limitados a 100 registros.** `useRelationOptions` (`components/bits.tsx`) pide `limit: 100` sin paginar: empresas o contactos fuera de esas 100 no se pueden elegir en los formularios.
-4. **Claves i18n sin uso.** `forbiddenTitle` y `forbiddenDescription` existen en `messages.ts` y `messages.en.ts` pero ningún componente las lee; el 403 lo muestra `@konnectere/auth-web`.
-5. **Cliente sin uso.** `pipelines.remove` (`DELETE /pipelines/:id`) existe en `src/api/client.ts` pero ninguna pantalla lo usa, y el mock de tests no lo implementa.
+1. **Estados vacíos durante carga o error en detalle.** `entity-detail.tsx`: las tabs Oportunidades y Actividades muestran el vacío mientras `data` es `undefined` (carga o error), sin `Skeleton` ni `ErrorState`.
+2. **Combobox limitados a 100 registros.** `useRelationOptions` (`components/bits.tsx`) pide `limit: 100` sin paginar: empresas o contactos fuera de esas 100 no se pueden elegir en los formularios.
+3. **Claves i18n sin uso.** `forbiddenTitle` y `forbiddenDescription` existen en `messages.ts` y `messages.en.ts` pero ningún componente las lee; el 403 lo muestra `@konnectere/auth-web`.
+4. **Cliente sin uso.** `pipelines.remove` (`DELETE /pipelines/:id`) existe en `src/api/client.ts` pero ninguna pantalla lo usa, y el mock de tests no lo implementa.
 
 ## Para seguir leyendo
 
