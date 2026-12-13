@@ -1,3 +1,9 @@
+## [1.0.4-beta.2](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.4-beta.1...v1.0.4-beta.2) (2026-12-13)
+
+### Bug Fixes
+
+* **i18n:** la navegación sigue ctx.i18n.locale (se reconstruye en init) ([f3d83db](https://github.com/josepanz/konnectere-crm-web/commit/f3d83dbd5bf02e50e0262068a8708b3a7bc96e4d))
+
 ## [1.0.4-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3...v1.0.4-beta.1) (2026-12-13)
 
 ### Bug Fixes
