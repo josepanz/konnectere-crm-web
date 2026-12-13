@@ -99,6 +99,13 @@ El realm de dev ya define los permisos `crm:*` (ver README del BFF): `demo.admin
 Los tests montan pantallas reales con `SessionProvider` de auth-web y un BFF simulado con **MSW 3** que respeta el contrato real
 del `crm-bff` (`src/test/bff.ts`): kanban con teclado, 409, import con errores y permisos que ocultan acciones.
 
+## Documentación técnica
+
+- [Guía del CRM](./docs/guide/README.md): índice y resumen del módulo.
+- [Pantallas y rutas](./docs/guide/pantallas.md): permisos, endpoints y estados de cada pantalla.
+- [Configuración](./docs/guide/configuracion.md): `init(ctx)`, variables de build y de dev, defaults.
+- [Implementación](./docs/guide/implementacion.md): dev con BFFs reales, integración al shell (npm y Module Federation) y CLI `mfe:*`.
+
 ## Releases
 
 semantic-release: `master` = estable (`latest`), `qa` = `X.Y.Z-next.N` (dist-tag `next`), `develop` = `X.Y.Z-beta.N` (dist-tag `beta`).

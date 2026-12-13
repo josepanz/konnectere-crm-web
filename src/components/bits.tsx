@@ -30,7 +30,13 @@ export function MoneyList({ amounts, empty = '—' }: { amounts: readonly Money[
   );
 }
 
-/** Opciones (empresas o contactos) para los `Combobox` de los formularios. */
+/**
+ * Opciones (empresas o contactos) para los `Combobox` de los formularios. Límite conocido: sólo las primeras
+ * `RELATION_OPTIONS_LIMIT` por nombre; el `Combobox` de `@konnectere/ui` filtra en cliente y no expone búsqueda
+ * remota, así que registros fuera de ese tope no son elegibles (ver docs/guide/README.md).
+ */
+const RELATION_OPTIONS_LIMIT = 100;
+
 export function useRelationOptions(kind: 'companies' | 'contacts', enabled = true): Option[] {
   const client = useCrm();
   const { data } = useQuery({
@@ -39,8 +45,8 @@ export function useRelationOptions(kind: 'companies' | 'contacts', enabled = tru
     queryFn: async (): Promise<{ id: string; name: string }[]> =>
       (
         await (kind === 'companies'
-          ? client.companies.list({ limit: 100, sort: 'name' })
-          : client.contacts.list({ limit: 100, sort: 'name' }))
+          ? client.companies.list({ limit: RELATION_OPTIONS_LIMIT, sort: 'name' })
+          : client.contacts.list({ limit: RELATION_OPTIONS_LIMIT, sort: 'name' }))
       ).items,
   });
   return (data ?? []).map((item) => ({ value: item.id, label: item.name }));
