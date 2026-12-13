@@ -36,7 +36,7 @@ import {
 } from 'react-hook-form';
 import type { z } from 'zod';
 import { isConflict } from '../api/hooks';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { parseDateOnly, toDateOnly } from '../lib/format';
 import { ConflictDialog } from './conflict-dialog';
 
@@ -106,14 +106,14 @@ function FormActions({
   submitting: boolean;
   submitLabel: string | undefined;
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <div className="flex justify-end gap-2 pt-2">
       <Button type="button" variant="outline" onClick={onCancel}>
-        {t.common.cancel}
+        {t('common.cancel')}
       </Button>
       <Button type="submit" loading={submitting}>
-        {submitLabel ?? t.common.save}
+        {submitLabel ?? t('common.save')}
       </Button>
     </div>
   );
@@ -130,7 +130,7 @@ function EntityFormBody<V extends FieldValues>({
   onReload,
   submitLabel,
 }: EntityFormProps<V>) {
-  const t = useMessages();
+  const t = useCrmT();
   const form = useForm<V, unknown, V>({
     resolver: zodResolver(schema as never) as unknown as Resolver<V, unknown, V>,
     defaultValues,
@@ -147,7 +147,7 @@ function EntityFormBody<V extends FieldValues>({
       if (isConflict(error)) setConflict(true);
       else if (error instanceof ProblemError && error.status < 500) {
         setServerError(error.problem.detail ?? error.problem.title);
-      } else setServerError(t.common.unexpectedError);
+      } else setServerError(t('common.unexpectedError'));
     }
   });
 
@@ -240,7 +240,7 @@ function SelectControl<V extends FieldValues>({
   field: FieldBinding;
   text: string;
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <Select
       value={text === '' ? EMPTY : text}
@@ -248,11 +248,11 @@ function SelectControl<V extends FieldValues>({
     >
       <FormControl>
         <SelectTrigger>
-          <SelectValue placeholder={t.common.select} />
+          <SelectValue placeholder={t('common.select')} />
         </SelectTrigger>
       </FormControl>
       <SelectContent>
-        {spec.allowEmpty ? <SelectItem value={EMPTY}>{t.common.none}</SelectItem> : null}
+        {spec.allowEmpty ? <SelectItem value={EMPTY}>{t('common.none')}</SelectItem> : null}
         {spec.options.map((o) => (
           <SelectItem key={o.value} value={o.value}>
             {o.label}
@@ -272,29 +272,29 @@ function ComboboxControl<V extends FieldValues>({
   field: FieldBinding;
   text: string;
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <FormControl>
       <Combobox
         options={spec.options}
         {...(text ? { value: text } : {})}
         onValueChange={(v) => field.onChange(v ?? '')}
-        placeholder={t.common.select}
-        searchPlaceholder={t.common.search}
-        emptyText={t.common.noResults}
+        placeholder={t('common.select')}
+        searchPlaceholder={t('common.search')}
+        emptyText={t('common.noResults')}
       />
     </FormControl>
   );
 }
 
 function DateControl({ field, text }: { field: FieldBinding; text: string }) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <FormControl>
       <DatePicker
         {...(parseDateOnly(text) ? { value: parseDateOnly(text) as Date } : {})}
         onChange={(d) => field.onChange(toDateOnly(d) ?? '')}
-        placeholder={t.common.pickDate}
+        placeholder={t('common.pickDate')}
       />
     </FormControl>
   );
@@ -307,12 +307,12 @@ function TagsControl<V extends FieldValues>({
   spec: SpecOf<V, 'tags'>;
   field: FieldBinding;
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   const selected = Array.isArray(field.value) ? (field.value as string[]) : [];
   return (
     <div role="group" aria-label={spec.label} className="flex flex-wrap gap-3">
       {spec.options.length === 0 ? (
-        <span className="text-sm text-muted-foreground">{t.common.noTags}</span>
+        <span className="text-sm text-muted-foreground">{t('common.noTags')}</span>
       ) : null}
       {spec.options.map((o) => (
         <label key={o.value} className="flex items-center gap-2 text-sm">

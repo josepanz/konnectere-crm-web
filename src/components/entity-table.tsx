@@ -1,7 +1,7 @@
 import { DataTable, type DataTableColumn } from '@konnectere/ui';
 import type { ReactNode } from 'react';
 import type { useEntityList } from '../api/hooks';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 
 export interface EntityTableProps<T extends { id: string }> {
   columns: DataTableColumn<T>[];
@@ -27,7 +27,7 @@ export function EntityTable<T extends { id: string }>({
   emptyDescription,
   emptyAction,
 }: EntityTableProps<T>) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <DataTable<T>
       aria-label={label}
@@ -35,10 +35,10 @@ export function EntityTable<T extends { id: string }>({
       data={list.rows}
       getRowId={(row) => row.id}
       loading={list.query.isLoading}
-      error={list.query.isError ? t.common.loadError : undefined}
+      error={list.query.isError ? t('common.loadError') : undefined}
       onRetry={() => void list.query.refetch()}
       searchable
-      searchPlaceholder={t.common.search}
+      searchPlaceholder={t('common.search')}
       searchValue={search}
       onSearchChange={onSearchChange}
       toolbar={toolbar}
