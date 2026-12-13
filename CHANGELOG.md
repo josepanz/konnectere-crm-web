@@ -1,3 +1,10 @@
+## [1.0.4](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3...v1.0.4) (2026-12-13)
+
+### Bug Fixes
+
+* **crm-web:** errores de borrado, kanban y actividades visibles; If-Match en DELETE ([c9ea766](https://github.com/josepanz/konnectere-crm-web/commit/c9ea766e51001db94d00ddb974f4821679178cf8))
+* **i18n:** la navegación sigue ctx.i18n.locale (se reconstruye en init) ([f3d83db](https://github.com/josepanz/konnectere-crm-web/commit/f3d83dbd5bf02e50e0262068a8708b3a7bc96e4d))
+
 ## [1.0.4-next.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3...v1.0.4-next.1) (2026-12-13)
 
 ### Bug Fixes
