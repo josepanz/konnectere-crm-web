@@ -27,5 +27,5 @@ module.tsx (manifest) -> pages/* -> components/* (EntityForm, KanbanBoard, Entit
    revalida siempre.
 4. **MSW como contrato ejecutable**: `src/test/bff.ts` replica el contrato real del BFF (incluidos 409/428/422); cualquier cambio del
    contrato debe reflejarse ahí y en `src/api/types.ts`.
-5. **Locale**: `Intl` con el locale del contexto (`currentLocaleTag`); las fechas del BFF viajan en ISO 8601 y los montos como string decimal
+5. **Locale**: `Intl` con el idioma activo de `useI18n` (`useFormat`); fuera de React, `currentLocaleTag`; las fechas del BFF viajan en ISO 8601 y los montos como string decimal
    (sin pérdida de precisión).

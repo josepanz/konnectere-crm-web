@@ -76,7 +76,7 @@ _"Otro usuario modificó este registro"_ y, al **Recargar**, vuelve a leer el re
 
 ## Formatos e i18n
 
-Montos con `Intl.NumberFormat` según locale y moneda ISO 4217 (`formatMoney`); catálogos **es** y **en** (`init(ctx)` toma `ctx.i18n.locale`).
+Textos en el namespace `crm` (**es** y **en**) con `useCrmT`; el idioma lo decide el `I18nProvider` de `@konnectere/ui` (≥ 1.1.0). Fechas y montos con `useI18n` (`useFormat`). Detalle en [docs/guide/i18n.md](docs/guide/i18n.md).
 
 ## Desarrollo
 
