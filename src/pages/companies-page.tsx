@@ -182,7 +182,7 @@ export function CompaniesPage() {
         label={(company) => company.name}
         onClose={() => setDeleting(undefined)}
         onDelete={async (company) => {
-          await client.companies.remove(company.id).catch(() => undefined);
+          await client.companies.remove(company.id, company.version);
           await invalidate('companies', 'contacts', 'deals', 'dashboard');
         }}
       />

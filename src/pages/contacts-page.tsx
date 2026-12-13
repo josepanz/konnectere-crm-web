@@ -154,7 +154,7 @@ export function ContactsPage() {
         label={(contact) => contact.name}
         onClose={() => setDeleting(undefined)}
         onDelete={async (contact) => {
-          await client.contacts.remove(contact.id).catch(() => undefined);
+          await client.contacts.remove(contact.id, contact.version);
           await invalidate('contacts', 'deals', 'dashboard');
         }}
       />
