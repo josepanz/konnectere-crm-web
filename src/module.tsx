@@ -1,9 +1,10 @@
-import { defineModule, type KonnectereModule } from '@konnectere/contracts';
+import { defineModule, type KonnectereModule, type NavItem } from '@konnectere/contracts';
 import { RequireAuth, RequirePermission } from '@konnectere/auth-web';
 import type { Permission } from '@konnectere/contracts';
 import type { ReactElement } from 'react';
 import { setModuleHttp } from './api/default-client';
-import { messagesFor, setLocale } from './i18n/i18n';
+import { DEFAULT_LOCALE, messagesFor, setLocale } from './i18n/i18n';
+import type { Messages } from './i18n/messages';
 import { CRM_BASE_PATH, crmPaths } from './lib/paths';
 import { ALL_PERMISSIONS, PERM } from './lib/permissions';
 import { ActivitiesPage } from './pages/activities-page';
@@ -15,8 +16,6 @@ import { DashboardPage } from './pages/dashboard-page';
 import { DealsPage } from './pages/deals-page';
 import { PipelinesPage } from './pages/pipelines-page';
 
-const t = messagesFor('es');
-
 /** Cada ruta exige sesión y el permiso de lectura de su recurso (el BFF vuelve a validarlo). */
 const guarded = (permission: Permission | Permission[], element: ReactElement): ReactElement => (
   <RequireAuth>
@@ -24,18 +23,9 @@ const guarded = (permission: Permission | Permission[], element: ReactElement): 
   </RequireAuth>
 );
 
-/**
- * Manifest `KonnectereModule` del MFE de CRM (dominio de ejemplo del ecosistema).
- * Rutas relativas a `basePath` (`/crm`): `` (panel), `companies`, `companies/:id`, `contacts`, `contacts/:id`,
- * `deals` (kanban + tabla), `activities` y `settings/pipelines`. Requiere `SessionProvider` y `QueryClientProvider` en el host.
- */
-export const crmModule: KonnectereModule = defineModule({
-  id: 'crm',
-  displayName: 'CRM',
-  version: __CRM_WEB_VERSION__,
-  basePath: CRM_BASE_PATH,
-  permissions: ALL_PERMISSIONS,
-  navigation: [
+/** Árbol de navegación con las etiquetas del catálogo `t` (los ids, rutas y permisos no cambian). */
+function buildNavigation(t: Messages): NavItem[] {
+  return [
     {
       id: 'crm',
       label: 'CRM',
@@ -93,7 +83,21 @@ export const crmModule: KonnectereModule = defineModule({
         },
       ],
     },
-  ],
+  ];
+}
+
+/**
+ * Manifest `KonnectereModule` del MFE de CRM (dominio de ejemplo del ecosistema).
+ * Rutas relativas a `basePath` (`/crm`): `` (panel), `companies`, `companies/:id`, `contacts`, `contacts/:id`,
+ * `deals` (kanban + tabla), `activities` y `settings/pipelines`. Requiere `SessionProvider` y `QueryClientProvider` en el host.
+ */
+export const crmModule: KonnectereModule = defineModule({
+  id: 'crm',
+  displayName: 'CRM',
+  version: __CRM_WEB_VERSION__,
+  basePath: CRM_BASE_PATH,
+  permissions: ALL_PERMISSIONS,
+  navigation: buildNavigation(messagesFor(DEFAULT_LOCALE)),
   routes: {
     private: [
       { index: true, element: guarded(PERM.dealsRead, <DashboardPage />) },
@@ -109,6 +113,12 @@ export const crmModule: KonnectereModule = defineModule({
   init(ctx) {
     setModuleHttp(ctx.http);
     setLocale(ctx.i18n?.locale);
+    // El manifest se crea al importar (sin locale): al iniciar se re-etiqueta la navegación.
+    crmModule.navigation.splice(
+      0,
+      crmModule.navigation.length,
+      ...buildNavigation(messagesFor(ctx.i18n?.locale ?? DEFAULT_LOCALE)),
+    );
   },
 });
 

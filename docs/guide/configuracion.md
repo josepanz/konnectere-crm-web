@@ -13,7 +13,7 @@ El MFE recibe su configuración en **tiempo de ejecución** por el contrato `ini
 | `ctx.http`         | `setModuleHttp(ctx.http)`: cliente HTTP con cookie de sesión y CSRF. Todas las llamadas al BFF pasan por él. | Si `init` no corrió, `/api/crm/v1` con `fetch` y `credentials: include` |
 | `ctx.i18n?.locale` | `setLocale(locale)`: idioma de los mensajes que se leen en runtime (los de componentes con `useMessages`).   | `es`                                                                    |
 
-Ojo con el idioma: `module.tsx` calcula las etiquetas de navegación con `messagesFor('es')` al cargar el módulo, así que el menú siempre sale en español aunque `ctx.i18n.locale` sea `en` (ver bugs).
+Idioma de la navegación: el manifest se crea al importar el módulo con las etiquetas en `es` (`DEFAULT_LOCALE`); `init(ctx)` vuelve a construir `crmModule.navigation` con `messagesFor(ctx.i18n.locale)`, así que el menú sigue el idioma del host.
 
 El `ctx.env` no lo usa el CRM.
 
