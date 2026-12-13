@@ -1,7 +1,7 @@
 import { ProblemError } from '@konnectere/contracts';
 import { Button, ConfirmDialog } from '@konnectere/ui';
 import { useRef, useState } from 'react';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 
 interface RowActionsProps {
   canWrite: boolean;
@@ -13,20 +13,20 @@ interface RowActionsProps {
 
 /** Botones Editar/Eliminar de una fila de tabla (sólo con permiso de escritura). */
 export function RowActions({ canWrite, name, onEdit, onDelete }: RowActionsProps) {
-  const t = useMessages();
+  const t = useCrmT();
   if (!canWrite) return null;
   return (
     <div className="flex justify-end gap-1">
-      <Button size="sm" variant="ghost" aria-label={`${t.common.edit} ${name}`} onClick={onEdit}>
-        {t.common.edit}
+      <Button size="sm" variant="ghost" aria-label={`${t('common.edit')} ${name}`} onClick={onEdit}>
+        {t('common.edit')}
       </Button>
       <Button
         size="sm"
         variant="ghost"
-        aria-label={`${t.common.delete} ${name}`}
+        aria-label={`${t('common.delete')} ${name}`}
         onClick={onDelete}
       >
-        {t.common.delete}
+        {t('common.delete')}
       </Button>
     </div>
   );
@@ -46,7 +46,7 @@ interface DeleteConfirmProps<T> {
  * queda abierto y muestra el motivo; un 404 (ya no existe) cuenta como borrado.
  */
 export function DeleteConfirm<T>({ target, label, onClose, onDelete }: DeleteConfirmProps<T>) {
-  const t = useMessages();
+  const t = useCrmT();
   const [error, setError] = useState<string | undefined>();
   // `ConfirmDialog` pide cerrar apenas `onConfirm` resuelve; tras un fallo ese primer cierre se ignora.
   const failed = useRef(false);
@@ -62,11 +62,11 @@ export function DeleteConfirm<T>({ target, label, onClose, onDelete }: DeleteCon
         if (failed.current) failed.current = false;
         else close();
       }}
-      title={t.common.confirmDeleteTitle}
+      title={t('common.confirmDeleteTitle')}
       description={
         target ? (
           <>
-            {t.common.confirmDelete(label(target))}
+            {t('common.confirmDelete', { name: label(target) })}
             {error ? (
               <span role="alert" className="mt-2 block font-medium text-destructive">
                 {error}
@@ -77,7 +77,7 @@ export function DeleteConfirm<T>({ target, label, onClose, onDelete }: DeleteCon
           ''
         )
       }
-      confirmLabel={t.common.delete}
+      confirmLabel={t('common.delete')}
       tone="destructive"
       onConfirm={async () => {
         setError(undefined);
@@ -91,7 +91,7 @@ export function DeleteConfirm<T>({ target, label, onClose, onDelete }: DeleteCon
             setError(
               e instanceof ProblemError
                 ? (e.problem.detail ?? e.problem.title)
-                : t.common.unexpectedError,
+                : t('common.unexpectedError'),
             );
           }
         }

@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { Link } from 'react-router';
 import { isConflict, useCrm, useInvalidate } from '../api/hooks';
 import type { Activity } from '../api/types';
-import { useMessages } from '../i18n/i18n';
-import { formatDateTime } from '../lib/format';
+import { useCrmT } from '../i18n/use-crm-t';
+import { useFormat } from '../i18n/use-format';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
 import { ConflictDialog } from './conflict-dialog';
@@ -18,7 +18,7 @@ import { ConflictDialog } from './conflict-dialog';
 export function useToggleActivity() {
   const client = useCrm();
   const invalidate = useInvalidate();
-  const t = useMessages();
+  const t = useCrmT();
   const [conflict, setConflict] = useState(false);
   const [error, setError] = useState<string | undefined>();
   const toggle = async (activity: Activity) => {
@@ -34,7 +34,7 @@ export function useToggleActivity() {
         setError(
           error instanceof ProblemError
             ? (error.problem.detail ?? error.problem.title)
-            : t.common.unexpectedError,
+            : t('common.unexpectedError'),
         );
     }
   };
@@ -65,7 +65,8 @@ export interface ActivityListProps {
 }
 
 export function ActivityList({ items, readOnly = false, onToggle }: ActivityListProps) {
-  const t = useMessages();
+  const t = useCrmT();
+  const fmt = useFormat();
   const canWrite = usePermission(PERM.activitiesWrite);
   const [now] = useState(() => Date.now());
   return (
@@ -81,7 +82,7 @@ export function ActivityList({ items, readOnly = false, onToggle }: ActivityList
               <Checkbox
                 checked={done}
                 disabled={!canWrite}
-                aria-label={t.activities.complete(a.subject)}
+                aria-label={t('activities.complete', { subject: a.subject })}
                 onCheckedChange={() => onToggle?.(a)}
               />
             )}
@@ -90,12 +91,12 @@ export function ActivityList({ items, readOnly = false, onToggle }: ActivityList
                 {a.subject}
               </span>
               <span className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
-                <Badge variant="outline">{t.activities.types[a.type]}</Badge>
-                {a.system ? <Badge variant="secondary">{t.activities.system}</Badge> : null}
+                <Badge variant="outline">{t(`activities.types.${a.type}`)}</Badge>
+                {a.system ? <Badge variant="secondary">{t('activities.system')}</Badge> : null}
                 {a.dueAt ? (
                   <span className={overdue ? 'text-destructive' : undefined}>
-                    {overdue ? `${t.activities.overdue}: ` : ''}
-                    {formatDateTime(a.dueAt)}
+                    {overdue ? `${t('activities.overdue')}: ` : ''}
+                    {fmt.dateTime(a.dueAt)}
                   </span>
                 ) : null}
                 {a.deal ? <span>{a.deal.title}</span> : null}

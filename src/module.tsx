@@ -3,8 +3,7 @@ import { RequireAuth, RequirePermission } from '@konnectere/auth-web';
 import type { Permission } from '@konnectere/contracts';
 import type { ReactElement } from 'react';
 import { setModuleHttp } from './api/default-client';
-import { DEFAULT_LOCALE, messagesFor, setLocale } from './i18n/i18n';
-import type { Messages } from './i18n/messages';
+import { crmText, DEFAULT_LOCALE, setLocale } from './i18n/i18n';
 import { CRM_BASE_PATH, crmPaths } from './lib/paths';
 import { ALL_PERMISSIONS, PERM } from './lib/permissions';
 import { ActivitiesPage } from './pages/activities-page';
@@ -23,8 +22,9 @@ const guarded = (permission: Permission | Permission[], element: ReactElement): 
   </RequireAuth>
 );
 
-/** Árbol de navegación con las etiquetas del catálogo `t` (los ids, rutas y permisos no cambian). */
-function buildNavigation(t: Messages): NavItem[] {
+/** Árbol de navegación con las etiquetas del catálogo `crm` (los ids, rutas y permisos no cambian). */
+function buildNavigation(locale: string): NavItem[] {
+  const t = (key: string) => crmText(locale, key);
   return [
     {
       id: 'crm',
@@ -35,7 +35,7 @@ function buildNavigation(t: Messages): NavItem[] {
       children: [
         {
           id: 'crm-dashboard',
-          label: t.nav.dashboard,
+          label: t('nav.dashboard'),
           path: crmPaths.dashboard,
           icon: 'bar-chart',
           order: 1,
@@ -43,7 +43,7 @@ function buildNavigation(t: Messages): NavItem[] {
         },
         {
           id: 'crm-companies',
-          label: t.nav.companies,
+          label: t('nav.companies'),
           path: crmPaths.companies,
           icon: 'building',
           order: 2,
@@ -51,7 +51,7 @@ function buildNavigation(t: Messages): NavItem[] {
         },
         {
           id: 'crm-contacts',
-          label: t.nav.contacts,
+          label: t('nav.contacts'),
           path: crmPaths.contacts,
           icon: 'users',
           order: 3,
@@ -59,7 +59,7 @@ function buildNavigation(t: Messages): NavItem[] {
         },
         {
           id: 'crm-deals',
-          label: t.nav.deals,
+          label: t('nav.deals'),
           path: crmPaths.deals,
           icon: 'dashboard',
           order: 4,
@@ -67,7 +67,7 @@ function buildNavigation(t: Messages): NavItem[] {
         },
         {
           id: 'crm-activities',
-          label: t.nav.activities,
+          label: t('nav.activities'),
           path: crmPaths.activities,
           icon: 'calendar',
           order: 5,
@@ -75,7 +75,7 @@ function buildNavigation(t: Messages): NavItem[] {
         },
         {
           id: 'crm-pipelines',
-          label: t.nav.pipelines,
+          label: t('nav.pipelines'),
           path: crmPaths.pipelines,
           icon: 'settings',
           order: 6,
@@ -97,7 +97,7 @@ export const crmModule: KonnectereModule = defineModule({
   version: __CRM_WEB_VERSION__,
   basePath: CRM_BASE_PATH,
   permissions: ALL_PERMISSIONS,
-  navigation: buildNavigation(messagesFor(DEFAULT_LOCALE)),
+  navigation: buildNavigation(DEFAULT_LOCALE),
   routes: {
     private: [
       { index: true, element: guarded(PERM.dealsRead, <DashboardPage />) },
@@ -117,7 +117,7 @@ export const crmModule: KonnectereModule = defineModule({
     crmModule.navigation.splice(
       0,
       crmModule.navigation.length,
-      ...buildNavigation(messagesFor(ctx.i18n?.locale ?? DEFAULT_LOCALE)),
+      ...buildNavigation(ctx.i18n?.locale ?? DEFAULT_LOCALE),
     );
   },
 });

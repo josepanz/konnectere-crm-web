@@ -33,8 +33,8 @@ import { EntityTable } from '../components/entity-table';
 import { DealFormSheet } from '../components/form-sheets';
 import { DeleteConfirm, RowActions } from '../components/row-actions';
 import { KanbanBoard } from '../components/kanban-board';
-import { useMessages } from '../i18n/i18n';
-import { formatDate, formatMoney } from '../lib/format';
+import { useCrmT } from '../i18n/use-crm-t';
+import { useFormat } from '../i18n/use-format';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
 
@@ -89,14 +89,15 @@ interface ColumnActions {
 }
 
 function useDealColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
-  const t = useMessages();
+  const t = useCrmT();
+  const fmt = useFormat();
   return useMemo<DataTableColumn<Deal>[]>(
     () =>
       col.columns([
-        col.accessor('title', { id: 'title', header: t.deals.fields.title }),
+        col.accessor('title', { id: 'title', header: t('deals.fields.title') }),
         col.display({
           id: 'company',
-          header: t.deals.fields.company,
+          header: t('deals.fields.company'),
           cell: ({ row }) =>
             row.original.company ? (
               <Link className="hover:underline" to={crmPaths.company(row.original.company.id)}>
@@ -106,7 +107,7 @@ function useDealColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
         }),
         col.display({
           id: 'stage',
-          header: t.deals.fields.stage,
+          header: t('deals.fields.stage'),
           cell: ({ row }) => (
             <Badge variant={stageBadgeVariant(row.original.stage.kind)}>
               {row.original.stage.name}
@@ -115,22 +116,22 @@ function useDealColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
         }),
         col.accessor('amount', {
           id: 'amount',
-          header: t.deals.fields.amount,
-          cell: ({ row }) => formatMoney(row.original.amount, row.original.currency),
+          header: t('deals.fields.amount'),
+          cell: ({ row }) => fmt.money(row.original.amount, row.original.currency),
         }),
         col.display({
           id: 'probability',
-          header: t.deals.fields.probability,
+          header: t('deals.fields.probability'),
           cell: ({ row }) => `${row.original.probability}%`,
         }),
         col.display({
           id: 'close',
-          header: t.deals.fields.expectedCloseDate,
-          cell: ({ row }) => formatDate(row.original.expectedCloseDate),
+          header: t('deals.fields.expectedCloseDate'),
+          cell: ({ row }) => fmt.date(row.original.expectedCloseDate),
         }),
         col.display({
           id: 'actions',
-          header: () => <span className="sr-only">{t.common.actions}</span>,
+          header: () => <span className="sr-only">{t('common.actions')}</span>,
           cell: ({ row }) => (
             <RowActions
               canWrite={canWrite}
@@ -141,7 +142,7 @@ function useDealColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
           ),
         }),
       ]),
-    [t, canWrite, onEdit, onDelete],
+    [t, fmt, canWrite, onEdit, onDelete],
   );
 }
 
@@ -153,20 +154,23 @@ interface BoardViewProps {
 }
 
 function BoardView({ board, canWrite, onMove, onEdit }: BoardViewProps) {
-  const t = useMessages();
+  const t = useCrmT();
   if (board.isLoading) return <Skeleton className="h-64 w-full" />;
   // 404 = el BFF no tiene pipelines; cualquier otro error (403, 5xx, red) es una falla de carga.
   if (board.error instanceof ProblemError && board.error.status === 404) {
     return (
-      <EmptyState title={t.deals.noPipelineTitle} description={t.deals.noPipelineDescription} />
+      <EmptyState
+        title={t('deals.noPipelineTitle')}
+        description={t('deals.noPipelineDescription')}
+      />
     );
   }
   if (board.isError || !board.data) {
     return (
       <ErrorState
-        title={t.common.loadError}
+        title={t('common.loadError')}
         onRetry={() => void board.refetch()}
-        retryLabel={t.common.retry}
+        retryLabel={t('common.retry')}
       />
     );
   }
@@ -191,7 +195,7 @@ function useDealsBoard(q: string) {
 }
 
 export function DealsPage() {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const canWrite = usePermission(PERM.dealsWrite);
@@ -202,9 +206,7 @@ export function DealsPage() {
   const [deleting, setDeleting] = useState<Deal | undefined>();
   const [conflict, setConflict] = useState(false);
   const move = useMoveDeal(() => setConflict(true));
-
   const board = useDealsBoard(debounced);
-
   const list = useEntityList<Deal>({
     resource: 'deals',
     filters: {},
@@ -218,26 +220,25 @@ export function DealsPage() {
     setFormOpen(true);
   }, []);
   const columns = useDealColumns({ canWrite, onEdit: edit, onDelete: setDeleting });
-
   return (
     <section className="flex flex-col gap-4 p-6">
       <PageHeader
-        title={t.deals.title}
-        description={t.deals.description}
-        actions={canWrite ? <Button onClick={() => edit(undefined)}>{t.deals.new}</Button> : null}
+        title={t('deals.title')}
+        description={t('deals.description')}
+        actions={canWrite ? <Button onClick={() => edit()}>{t('deals.new')}</Button> : null}
       />
       <Input
         type="search"
-        aria-label={t.common.search}
-        placeholder={t.common.search}
+        aria-label={t('common.search')}
+        placeholder={t('common.search')}
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         className="max-w-sm"
       />
       <Tabs defaultValue="kanban">
         <TabsList>
-          <TabsTrigger value="kanban">{t.deals.views.kanban}</TabsTrigger>
-          <TabsTrigger value="table">{t.deals.views.table}</TabsTrigger>
+          <TabsTrigger value="kanban">{t('deals.views.kanban')}</TabsTrigger>
+          <TabsTrigger value="table">{t('deals.views.table')}</TabsTrigger>
         </TabsList>
         <TabsContent value="kanban" className="pt-4">
           <BoardView
@@ -253,9 +254,9 @@ export function DealsPage() {
             list={list}
             search={search}
             onSearchChange={setSearch}
-            label={t.deals.title}
-            emptyTitle={t.deals.emptyTitle}
-            emptyDescription={t.deals.emptyDescription}
+            label={t('deals.title')}
+            emptyTitle={t('deals.emptyTitle')}
+            emptyDescription={t('deals.emptyDescription')}
           />
         </TabsContent>
       </Tabs>

@@ -14,7 +14,7 @@ import { useState } from 'react';
 import { crmKey, useCrm } from '../api/hooks';
 import { ActivityList, useToggleActivity } from '../components/activity-list';
 import { ActivityFormSheet } from '../components/form-sheets';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { dayBounds } from '../lib/format';
 import { PERM } from '../lib/permissions';
 
@@ -38,7 +38,7 @@ function filtersFor(view: View): Record<string, string | boolean | number> {
 }
 
 export function ActivitiesPage() {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const canWrite = usePermission(PERM.activitiesWrite);
   const [view, setView] = useState<View>('pending');
@@ -57,17 +57,17 @@ export function ActivitiesPage() {
   return (
     <section className="flex flex-col gap-4 p-6">
       <PageHeader
-        title={t.activities.title}
-        description={t.activities.description}
+        title={t('activities.title')}
+        description={t('activities.description')}
         actions={
-          canWrite ? <Button onClick={() => setFormOpen(true)}>{t.activities.new}</Button> : null
+          canWrite ? <Button onClick={() => setFormOpen(true)}>{t('activities.new')}</Button> : null
         }
       />
       <Tabs value={view} onValueChange={(v) => setView(v as View)}>
         <TabsList>
           {VIEWS.map((v) => (
             <TabsTrigger key={v} value={v}>
-              {t.activities.views[v]}
+              {t(`activities.views.${v}`)}
             </TabsTrigger>
           ))}
         </TabsList>
@@ -75,9 +75,12 @@ export function ActivitiesPage() {
       {query.isLoading ? (
         <Skeleton className="h-40 w-full" />
       ) : query.isError ? (
-        <ErrorState title={t.common.loadError} onRetry={() => void query.refetch()} />
+        <ErrorState title={t('common.loadError')} onRetry={() => void query.refetch()} />
       ) : items.length === 0 ? (
-        <EmptyState title={t.activities.emptyTitle} description={t.activities.emptyDescription} />
+        <EmptyState
+          title={t('activities.emptyTitle')}
+          description={t('activities.emptyDescription')}
+        />
       ) : (
         <ActivityList items={items} onToggle={(a) => void toggle(a)} />
       )}
@@ -88,7 +91,7 @@ export function ActivitiesPage() {
             loading={query.isFetchingNextPage}
             onClick={() => void query.fetchNextPage()}
           >
-            {t.common.loadMore}
+            {t('common.loadMore')}
           </Button>
         </div>
       ) : null}
