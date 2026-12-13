@@ -1,3 +1,15 @@
+## [1.1.0-next.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.4...v1.1.0-next.1) (2026-12-13)
+
+### Features
+
+* **i18n:** textos del CRM en el namespace crm (es/en) sobre la i18n de ui ([2b7eff2](https://github.com/josepanz/konnectere-crm-web/commit/2b7eff2b5e8378d262893500507620b87571dadc))
+
+## [1.1.0-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.4...v1.1.0-beta.1) (2026-12-13)
+
+### Features
+
+* **i18n:** textos del CRM en el namespace crm (es/en) sobre la i18n de ui ([2b7eff2](https://github.com/josepanz/konnectere-crm-web/commit/2b7eff2b5e8378d262893500507620b87571dadc))
+
 ## [1.0.4](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3...v1.0.4) (2026-12-13)
 
 ### Bug Fixes

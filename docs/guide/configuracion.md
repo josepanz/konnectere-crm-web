@@ -8,12 +8,12 @@ No aplica en este MFE. Buscado en `src/`, `dev/`, `vite*.ts` y `scripts/`: no ha
 
 El MFE recibe su configuración en **tiempo de ejecución** por el contrato `init(ctx)` de `crmModule` (`src/module.tsx`). Lo que usa:
 
-| Campo de `ctx`     | Uso en el CRM                                                                                                | Default si falta                                                        |
-| ------------------ | ------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------- |
-| `ctx.http`         | `setModuleHttp(ctx.http)`: cliente HTTP con cookie de sesión y CSRF. Todas las llamadas al BFF pasan por él. | Si `init` no corrió, `/api/crm/v1` con `fetch` y `credentials: include` |
-| `ctx.i18n?.locale` | `setLocale(locale)`: idioma de los mensajes que se leen en runtime (los de componentes con `useMessages`).   | `es`                                                                    |
+| Campo de `ctx`     | Uso en el CRM                                                                                                          | Default si falta                                                        |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| `ctx.http`         | `setModuleHttp(ctx.http)`: cliente HTTP con cookie de sesión y CSRF. Todas las llamadas al BFF pasan por él.           | Si `init` no corrió, `/api/crm/v1` con `fetch` y `credentials: include` |
+| `ctx.i18n?.locale` | `setLocale(locale)`: idioma de la navegación del manifest (`crmText`). Los componentes usan el `I18nProvider` de `ui`. | `es`                                                                    |
 
-Idioma de la navegación: el manifest se crea al importar el módulo con las etiquetas en `es` (`DEFAULT_LOCALE`); `init(ctx)` vuelve a construir `crmModule.navigation` con `messagesFor(ctx.i18n.locale)`, así que el menú sigue el idioma del host.
+Idioma de la navegación: el manifest se crea al importar el módulo con las etiquetas en `es` (`DEFAULT_LOCALE`); `init(ctx)` vuelve a construir `crmModule.navigation` con `crmText(ctx.i18n.locale, 'nav.*')` (catálogo `crm`, sin overrides del operador), así que el menú sigue el idioma del host.
 
 El `ctx.env` no lo usa el CRM.
 
@@ -42,7 +42,7 @@ Valores fijos (no configurables, están en el código):
 | Debounce de búsqueda              | `300` ms                                                | `useDebouncedValue` en `src/api/hooks.ts`              |
 | Activación del arrastre (puntero) | `6` px                                                  | `kanban-board.tsx`, `pipelines-page.tsx`               |
 | Umbral de cobertura de tests      | `80 %` de líneas                                        | `vite.config.ts` (`test.coverage.thresholds`)          |
-| Idioma por defecto                | `es` (`DEFAULT_LOCALE`)                                 | `src/i18n/i18n.tsx`                                    |
+| Idioma por defecto                | `es` (`DEFAULT_LOCALE`)                                 | `src/i18n/i18n.ts`                                     |
 | Ruta base del módulo              | `/crm`                                                  | `src/lib/paths.ts`                                     |
 
 La sesión no se configura aquí: la resuelve `@konnectere/auth-web` (`GET /api/auth/v1/session`).

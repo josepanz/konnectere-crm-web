@@ -34,7 +34,7 @@ import { DeleteConfirm } from '../components/row-actions';
 import { stageBadgeVariant } from '../components/bits';
 import { EntityForm } from '../components/entity-form';
 import { stageSchema, type StageValues } from '../forms/schemas';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { PERM } from '../lib/permissions';
 
 interface StageRowProps {
@@ -55,14 +55,14 @@ function StageActions({
   onEdit,
   onDelete,
 }: Omit<StageRowProps, 'disabled'>) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <span className="flex gap-1">
       <Button
         size="sm"
         variant="ghost"
         disabled={index === 0}
-        aria-label={t.pipelines.moveUp(stage.name)}
+        aria-label={t('pipelines.moveUp', { name: stage.name })}
         onClick={() => onMove(index, index - 1)}
       >
         ↑
@@ -71,23 +71,23 @@ function StageActions({
         size="sm"
         variant="ghost"
         disabled={last}
-        aria-label={t.pipelines.moveDown(stage.name)}
+        aria-label={t('pipelines.moveDown', { name: stage.name })}
         onClick={() => onMove(index, index + 1)}
       >
         ↓
       </Button>
       <Button size="sm" variant="ghost" onClick={() => onEdit(stage)}>
-        {t.common.edit}
+        {t('common.edit')}
       </Button>
       <Button size="sm" variant="ghost" onClick={() => onDelete(stage)}>
-        {t.common.delete}
+        {t('common.delete')}
       </Button>
     </span>
   );
 }
 
 function StageRow({ disabled, ...actions }: StageRowProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const { stage } = actions;
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, transform, transition } =
     useSortable({
@@ -104,7 +104,7 @@ function StageRow({ disabled, ...actions }: StageRowProps) {
         <button
           type="button"
           ref={setActivatorNodeRef}
-          aria-label={t.pipelines.dragHandle(stage.name)}
+          aria-label={t('pipelines.dragHandle', { name: stage.name })}
           className="cursor-grab rounded px-1 text-muted-foreground"
           {...attributes}
           {...listeners}
@@ -114,7 +114,7 @@ function StageRow({ disabled, ...actions }: StageRowProps) {
       )}
       <span className="flex-1 font-medium">{stage.name}</span>
       <Badge variant="outline">{stage.defaultProbability}%</Badge>
-      <Badge variant={stageBadgeVariant(stage.kind)}>{t.pipelines.kinds[stage.kind]}</Badge>
+      <Badge variant={stageBadgeVariant(stage.kind)}>{t(`pipelines.kinds.${stage.kind}`)}</Badge>
       {disabled ? null : <StageActions {...actions} />}
     </li>
   );
@@ -134,26 +134,26 @@ interface StageFormProps {
 }
 
 function StageForm({ open, onOpenChange, pipeline, editing }: StageFormProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   return (
     <EntityForm<StageValues>
       open={open}
       onOpenChange={onOpenChange}
-      title={editing ? t.pipelines.editStage : t.pipelines.addStage}
+      title={editing ? t('pipelines.editStage') : t('pipelines.addStage')}
       schema={stageSchema(t)}
       defaultValues={stageValues(editing)}
       fields={[
-        { name: 'name', label: t.pipelines.fields.name, kind: 'text' },
-        { name: 'defaultProbability', label: t.pipelines.fields.probability, kind: 'number' },
+        { name: 'name', label: t('pipelines.fields.name'), kind: 'text' },
+        { name: 'defaultProbability', label: t('pipelines.fields.probability'), kind: 'number' },
         {
           name: 'kind',
-          label: t.pipelines.fields.kind,
+          label: t('pipelines.fields.kind'),
           kind: 'select',
           options: (['OPEN', 'WON', 'LOST'] as const).map((k) => ({
             value: k,
-            label: t.pipelines.kinds[k],
+            label: t(`pipelines.kinds.${k}`),
           })),
         },
       ]}
@@ -186,12 +186,12 @@ interface PipelineTabsProps {
 }
 
 function PipelineTabs({ pipelines, selectedId, onSelect }: PipelineTabsProps) {
-  const t = useMessages();
+  const t = useCrmT();
   return (
     <div
       className="flex flex-wrap items-center gap-2"
       role="tablist"
-      aria-label={t.pipelines.title}
+      aria-label={t('pipelines.title')}
     >
       {pipelines.map((p) => (
         <Button
@@ -203,7 +203,7 @@ function PipelineTabs({ pipelines, selectedId, onSelect }: PipelineTabsProps) {
           onClick={() => onSelect(p.id)}
         >
           {p.name}
-          {p.isDefault ? ` · ${t.pipelines.default}` : ''}
+          {p.isDefault ? ` · ${t('pipelines.default')}` : ''}
         </Button>
       ))}
     </div>
@@ -212,7 +212,7 @@ function PipelineTabs({ pipelines, selectedId, onSelect }: PipelineTabsProps) {
 
 /** Ejecuta una acción sobre pipelines: refresca las consultas y expone el error del servidor. */
 function usePipelineAction() {
-  const t = useMessages();
+  const t = useCrmT();
   const invalidate = useInvalidate();
   const [error, setError] = useState<string | undefined>();
   const run = async (action: () => Promise<unknown>) => {
@@ -224,7 +224,7 @@ function usePipelineAction() {
       setError(
         e instanceof ProblemError
           ? (e.problem.detail ?? e.problem.title)
-          : t.common.unexpectedError,
+          : t('common.unexpectedError'),
       );
     }
   };
@@ -240,7 +240,7 @@ interface StageListProps {
 }
 
 function StageList({ pipeline, canWrite, run, onEdit, onDelete }: StageListProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 6 } }),
@@ -263,7 +263,7 @@ function StageList({ pipeline, canWrite, run, onEdit, onDelete }: StageListProps
         items={pipeline.stages.map((s) => s.id)}
         strategy={verticalListSortingStrategy}
       >
-        <ol className="flex flex-col gap-2" aria-label={t.pipelines.stages}>
+        <ol className="flex flex-col gap-2" aria-label={t('pipelines.stages')}>
           {pipeline.stages.map((stage, index) => (
             <StageRow
               key={stage.id}
@@ -291,7 +291,7 @@ function PipelineDetail({
   canWrite: boolean;
   run: (action: () => Promise<unknown>) => Promise<void>;
 }) {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const [editing, setEditing] = useState<Stage | undefined>();
   const [formOpen, setFormOpen] = useState(false);
@@ -309,7 +309,7 @@ function PipelineDetail({
               )
             }
           >
-            {t.pipelines.makeDefault}
+            {t('pipelines.makeDefault')}
           </Button>
         </div>
       ) : null}
@@ -331,7 +331,7 @@ function PipelineDetail({
               setFormOpen(true);
             }}
           >
-            {t.pipelines.addStage}
+            {t('pipelines.addStage')}
           </Button>
         </div>
       ) : null}
@@ -348,7 +348,7 @@ function PipelineDetail({
 
 /** Configuración de pipelines y etapas (ordenables con arrastre, teclado o botones). */
 export function PipelinesPage() {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const canWrite = usePermission(PERM.pipelinesWrite);
   const query = usePipelines();
@@ -360,24 +360,26 @@ export function PipelinesPage() {
 
   if (query.isLoading) return <Skeleton className="m-6 h-40" />;
   if (query.isError)
-    return <ErrorState title={t.common.loadError} onRetry={() => void query.refetch()} />;
+    return <ErrorState title={t('common.loadError')} onRetry={() => void query.refetch()} />;
 
   return (
     <section className="flex flex-col gap-4 p-6">
       <PageHeader
-        title={t.pipelines.title}
-        description={t.pipelines.description}
+        title={t('pipelines.title')}
+        description={t('pipelines.description')}
         actions={
           canWrite ? (
             <Button
               variant="outline"
               onClick={() =>
                 void run(() =>
-                  client.pipelines.create({ name: t.pipelines.newName(pipelines.length + 1) }),
+                  client.pipelines.create({
+                    name: t('pipelines.newName', { n: pipelines.length + 1 }),
+                  }),
                 )
               }
             >
-              {t.pipelines.new}
+              {t('pipelines.new')}
             </Button>
           ) : null
         }
@@ -393,7 +395,10 @@ export function PipelinesPage() {
           <PipelineDetail pipeline={pipeline} canWrite={canWrite} run={run} />
         </>
       ) : (
-        <EmptyState title={t.pipelines.emptyTitle} description={t.pipelines.emptyDescription} />
+        <EmptyState
+          title={t('pipelines.emptyTitle')}
+          description={t('pipelines.emptyDescription')}
+        />
       )}
     </section>
   );

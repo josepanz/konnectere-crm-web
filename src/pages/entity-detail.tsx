@@ -19,8 +19,8 @@ import type { Activity, Deal, Page } from '../api/types';
 import { ActivityList, useToggleActivity } from '../components/activity-list';
 import { stageBadgeVariant } from '../components/bits';
 import { ActivityFormSheet, DealFormSheet } from '../components/form-sheets';
-import { useMessages } from '../i18n/i18n';
-import { formatDate, formatMoney } from '../lib/format';
+import { useCrmT } from '../i18n/use-crm-t';
+import { useFormat } from '../i18n/use-format';
 import { PERM } from '../lib/permissions';
 
 export interface DetailShellProps {
@@ -97,38 +97,38 @@ function DetailTabs({
   onNewActivity,
   onToggle,
 }: DetailTabsProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const { deals, activities, timeline } = queries;
   return (
     <Tabs defaultValue="data">
       <TabsList>
-        <TabsTrigger value="data">{t.detail.tabs.data}</TabsTrigger>
-        {canReadDeals ? <TabsTrigger value="deals">{t.detail.tabs.deals}</TabsTrigger> : null}
+        <TabsTrigger value="data">{t('detail.tabs.data')}</TabsTrigger>
+        {canReadDeals ? <TabsTrigger value="deals">{t('detail.tabs.deals')}</TabsTrigger> : null}
         {canReadActivities ? (
-          <TabsTrigger value="activities">{t.detail.tabs.activities}</TabsTrigger>
+          <TabsTrigger value="activities">{t('detail.tabs.activities')}</TabsTrigger>
         ) : null}
-        <TabsTrigger value="timeline">{t.detail.tabs.timeline}</TabsTrigger>
+        <TabsTrigger value="timeline">{t('detail.tabs.timeline')}</TabsTrigger>
       </TabsList>
       <TabsContent value="data" className="pt-4">
         {data}
       </TabsContent>
       <TabsContent value="deals" className="flex flex-col gap-3 pt-4">
-        {canDeal ? <NewButton label={t.deals.new} onClick={onNewDeal} /> : null}
+        {canDeal ? <NewButton label={t('deals.new')} onClick={onNewDeal} /> : null}
         <DealsSummary deals={deals.data?.items ?? []} />
       </TabsContent>
       <TabsContent value="activities" className="flex flex-col gap-3 pt-4">
-        {canActivity ? <NewButton label={t.activities.new} onClick={onNewActivity} /> : null}
+        {canActivity ? <NewButton label={t('activities.new')} onClick={onNewActivity} /> : null}
         {activities.data && activities.data.items.length > 0 ? (
           <ActivityList items={activities.data.items} onToggle={onToggle} />
         ) : (
-          <EmptyState title={t.activities.emptyTitle} />
+          <EmptyState title={t('activities.emptyTitle')} />
         )}
       </TabsContent>
       <TabsContent value="timeline" className="pt-4">
         {timeline.data && timeline.data.items.length > 0 ? (
           <ActivityList items={timeline.data.items} readOnly />
         ) : (
-          <EmptyState title={t.detail.timelineEmpty} />
+          <EmptyState title={t('detail.timelineEmpty')} />
         )}
       </TabsContent>
     </Tabs>
@@ -146,7 +146,7 @@ export function DetailShell({
   data,
   scope,
 }: DetailShellProps) {
-  const t = useMessages();
+  const t = useCrmT();
   const canDeal = usePermission(PERM.dealsWrite);
   const canActivity = usePermission(PERM.activitiesWrite);
   const canReadDeals = usePermission(PERM.dealsRead);
@@ -157,7 +157,7 @@ export function DetailShell({
   const queries = useScopeQueries(scope, canReadDeals, canReadActivities);
   const relation = scope.kind === 'company' ? { companyId: scope.id } : { contactId: scope.id };
 
-  if (error) return <ErrorState title={t.common.loadError} onRetry={onRetry} />;
+  if (error) return <ErrorState title={t('common.loadError')} onRetry={onRetry} />;
 
   return (
     <section className="flex flex-col gap-4 p-6">
@@ -185,9 +185,10 @@ export function DetailShell({
 }
 
 function DealsSummary({ deals }: { deals: readonly Deal[] }) {
-  const t = useMessages();
+  const t = useCrmT();
+  const fmt = useFormat();
   if (deals.length === 0)
-    return <EmptyState title={t.deals.emptyTitle} description={t.deals.emptyDescription} />;
+    return <EmptyState title={t('deals.emptyTitle')} description={t('deals.emptyDescription')} />;
   return (
     <ul className="flex flex-col divide-y divide-border rounded-md border border-border">
       {deals.map((d) => (
@@ -195,8 +196,8 @@ function DealsSummary({ deals }: { deals: readonly Deal[] }) {
           <span className="font-medium">{d.title}</span>
           <span className="flex items-center gap-3 text-sm">
             <Badge variant={stageBadgeVariant(d.stage.kind)}>{d.stage.name}</Badge>
-            <span>{formatMoney(d.amount, d.currency)}</span>
-            <span className="text-muted-foreground">{formatDate(d.expectedCloseDate)}</span>
+            <span>{fmt.money(d.amount, d.currency)}</span>
+            <span className="text-muted-foreground">{fmt.date(d.expectedCloseDate)}</span>
           </span>
         </li>
       ))}

@@ -9,7 +9,7 @@ import { DeleteConfirm, RowActions } from '../components/row-actions';
 import { EntityTable } from '../components/entity-table';
 import { ContactFormSheet } from '../components/form-sheets';
 import { ImportDialog } from '../components/import-dialog';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
 
@@ -23,13 +23,13 @@ interface ColumnActions {
 }
 
 function useContactColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
-  const t = useMessages();
+  const t = useCrmT();
   return useMemo<DataTableColumn<Contact>[]>(
     () =>
       col.columns([
         col.accessor('name', {
           id: 'name',
-          header: t.contacts.fields.name,
+          header: t('contacts.fields.name'),
           cell: ({ row }) => (
             <Link
               className="font-medium text-primary hover:underline"
@@ -41,17 +41,17 @@ function useContactColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
         }),
         col.accessor('email', {
           id: 'email',
-          header: t.contacts.fields.email,
+          header: t('contacts.fields.email'),
           enableSorting: false,
         }),
         col.accessor('phone', {
           id: 'phone',
-          header: t.contacts.fields.phone,
+          header: t('contacts.fields.phone'),
           enableSorting: false,
         }),
         col.display({
           id: 'company',
-          header: t.contacts.fields.company,
+          header: t('contacts.fields.company'),
           cell: ({ row }) =>
             row.original.company ? (
               <Link className="hover:underline" to={crmPaths.company(row.original.company.id)}>
@@ -61,12 +61,12 @@ function useContactColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
         }),
         col.display({
           id: 'tags',
-          header: t.common.tags,
+          header: t('common.tags'),
           cell: ({ row }) => <TagBadges tags={row.original.tags} />,
         }),
         col.display({
           id: 'actions',
-          header: () => <span className="sr-only">{t.common.actions}</span>,
+          header: () => <span className="sr-only">{t('common.actions')}</span>,
           cell: ({ row }) => (
             <RowActions
               canWrite={canWrite}
@@ -82,7 +82,7 @@ function useContactColumns({ canWrite, onEdit, onDelete }: ColumnActions) {
 }
 
 export function ContactsPage() {
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const invalidate = useInvalidate();
   const canWrite = usePermission(PERM.contactsWrite);
@@ -111,18 +111,18 @@ export function ContactsPage() {
   return (
     <section className="flex flex-col gap-4 p-6">
       <PageHeader
-        title={t.contacts.title}
-        description={t.contacts.description}
+        title={t('contacts.title')}
+        description={t('contacts.description')}
         actions={
           <div className="flex gap-2">
             <Button variant="outline" asChild>
               <a href={client.contacts.exportUrl({ q: debounced })} download="contacts.csv">
-                {t.contacts.export}
+                {t('contacts.export')}
               </a>
             </Button>
             {canImport ? (
               <Button variant="outline" onClick={() => setImportOpen(true)}>
-                {t.contacts.import}
+                {t('contacts.import')}
               </Button>
             ) : null}
             {canWrite ? (
@@ -132,7 +132,7 @@ export function ContactsPage() {
                   setFormOpen(true);
                 }}
               >
-                {t.contacts.new}
+                {t('contacts.new')}
               </Button>
             ) : null}
           </div>
@@ -143,9 +143,9 @@ export function ContactsPage() {
         list={list}
         search={search}
         onSearchChange={setSearch}
-        label={t.contacts.title}
-        emptyTitle={t.contacts.emptyTitle}
-        emptyDescription={t.contacts.emptyDescription}
+        label={t('contacts.title')}
+        emptyTitle={t('contacts.emptyTitle')}
+        emptyDescription={t('contacts.emptyDescription')}
       />
       <ContactFormSheet open={formOpen} onOpenChange={setFormOpen} record={editing} />
       <ImportDialog open={importOpen} onOpenChange={setImportOpen} />

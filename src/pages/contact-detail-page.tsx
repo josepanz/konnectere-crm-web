@@ -6,14 +6,14 @@ import { Link, useParams } from 'react-router';
 import { crmKey, useCrm } from '../api/hooks';
 import { TagBadges } from '../components/bits';
 import { ContactFormSheet } from '../components/form-sheets';
-import { useMessages } from '../i18n/i18n';
+import { useCrmT } from '../i18n/use-crm-t';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
 import { DetailShell, Field } from './entity-detail';
 
 export function ContactDetailPage() {
   const { id = '' } = useParams();
-  const t = useMessages();
+  const t = useCrmT();
   const client = useCrm();
   const canWrite = usePermission(PERM.contactsWrite);
   const [editing, setEditing] = useState(false);
@@ -30,24 +30,24 @@ export function ContactDetailPage() {
         error={query.isError}
         onRetry={() => void query.refetch()}
         breadcrumbs={[
-          { label: t.contacts.title, href: crmPaths.contacts },
+          { label: t('contacts.title'), href: crmPaths.contacts },
           { label: contact?.name ?? '…' },
         ]}
         scope={{ kind: 'contact', id }}
         actions={
           canWrite && contact ? (
             <Button variant="outline" onClick={() => setEditing(true)}>
-              {t.common.edit}
+              {t('common.edit')}
             </Button>
           ) : null
         }
         data={
           contact ? (
             <dl className="grid gap-4 sm:grid-cols-2">
-              <Field label={t.contacts.fields.email}>{contact.email}</Field>
-              <Field label={t.contacts.fields.phone}>{contact.phone}</Field>
-              <Field label={t.contacts.fields.jobTitle}>{contact.jobTitle}</Field>
-              <Field label={t.contacts.fields.company}>
+              <Field label={t('contacts.fields.email')}>{contact.email}</Field>
+              <Field label={t('contacts.fields.phone')}>{contact.phone}</Field>
+              <Field label={t('contacts.fields.jobTitle')}>{contact.jobTitle}</Field>
+              <Field label={t('contacts.fields.company')}>
                 {contact.company ? (
                   <Link
                     className="text-primary hover:underline"
@@ -57,7 +57,7 @@ export function ContactDetailPage() {
                   </Link>
                 ) : null}
               </Field>
-              <Field label={t.common.tags}>
+              <Field label={t('common.tags')}>
                 <TagBadges tags={contact.tags} />
               </Field>
             </dl>
