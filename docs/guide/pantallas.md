@@ -36,14 +36,14 @@ Notas:
 
 ## Mapa de permisos por pantalla
 
-| Permiso                  | Lectura de                                  | Escritura habilita                                              |
-| ------------------------ | ------------------------------------------- | --------------------------------------------------------------- |
-| `crm:companies.read`     | Empresas (listado y detalle)                | `crm:companies.write`: alta, edición y borrado de empresas      |
-| `crm:contacts.read`      | Contactos (listado, detalle, export CSV)    | `crm:contacts.write`: alta, edición y borrado de contactos      |
-| `crm:deals.read`         | Panel, Oportunidades, tabs de deals         | `crm:deals.write`: alta, edición, borrado y mover de etapa      |
-| `crm:activities.read`    | Actividades, tabs de actividades y timeline | `crm:activities.write`: alta y completar/reabrir                |
-| `crm:pipelines.write`    | Configuración de pipelines (sólo con escritura) | Todo lo de la pantalla de pipelines                         |
-| `crm:import.write`       | (no aplica)                                 | Botón "Importar" de contactos                                   |
+| Permiso               | Lectura de                                      | Escritura habilita                                         |
+| --------------------- | ----------------------------------------------- | ---------------------------------------------------------- |
+| `crm:companies.read`  | Empresas (listado y detalle)                    | `crm:companies.write`: alta, edición y borrado de empresas |
+| `crm:contacts.read`   | Contactos (listado, detalle, export CSV)        | `crm:contacts.write`: alta, edición y borrado de contactos |
+| `crm:deals.read`      | Panel, Oportunidades, tabs de deals             | `crm:deals.write`: alta, edición, borrado y mover de etapa |
+| `crm:activities.read` | Actividades, tabs de actividades y timeline     | `crm:activities.write`: alta y completar/reabrir           |
+| `crm:pipelines.write` | Configuración de pipelines (sólo con escritura) | Todo lo de la pantalla de pipelines                        |
+| `crm:import.write`    | (no aplica)                                     | Botón "Importar" de contactos                              |
 
 Los permisos del módulo están en `src/lib/permissions.ts` (`PERM`) y `ALL_PERMISSIONS` es el arreglo que el manifest declara.
 
@@ -72,7 +72,7 @@ Los permisos del módulo están en `src/lib/permissions.ts` (`PERM`) y `ALL_PERM
 - **Acciones:**
   - "Nueva empresa" (write): abre `CompanyFormSheet`.
   - Editar por fila (write): mismo formulario con la versión leída.
-  - Eliminar por fila (write): `ConfirmDialog` y después `DELETE`.
+  - Eliminar por fila (write): `ConfirmDialog` y después `DELETE` con `If-Match` (versión del registro). Si falla, el diálogo queda abierto con el `detail` del problem+json; un 404 cuenta como borrado.
 - **Formulario de empresa:** `name` obligatorio (máx. 200); `website` debe empezar con `http://` o `https://`; `country` de 2 caracteres; `size` opcional; etiquetas.
 - **Endpoints:**
   - `GET /companies` (`q`, `size`, `sort`, `limit=25`, `cursor`).
@@ -153,7 +153,7 @@ Los permisos del módulo están en `src/lib/permissions.ts` (`PERM`) y `ALL_PERM
   - Opciones: `GET /pipelines`, `GET /companies?limit=100&sort=name`, `GET /contacts?limit=100&sort=name`, `GET /tags`.
 - **Estados:**
   - Carga del kanban: `Skeleton`.
-  - Error del kanban: se muestra `EmptyState` "No hay pipeline configurado" para **cualquier** error (ver bugs).
+  - Error del kanban: sólo un 404 (el BFF no tiene pipelines) muestra `EmptyState` "No hay pipeline configurado"; cualquier otro error (403, 5xx, red) muestra `ErrorState` con "Reintentar".
   - Columna vacía: "Sin oportunidades".
   - Tabla vacía: "Todavía no hay oportunidades".
   - Conflicto al mover (409): el tablero vuelve al estado del servidor y aparece `ConflictDialog`.
@@ -164,13 +164,13 @@ Los permisos del módulo están en `src/lib/permissions.ts` (`PERM`) y `ALL_PERM
 - **Permiso:** `crm:activities.read`. Alta y completar/reabrir requieren `crm:activities.write`.
 - **Muestra:** cinco vistas (tabs) con paginación "Cargar más" (25 por página):
 
-| Vista        | Filtros enviados                                                     |
-| ------------ | -------------------------------------------------------------------- |
-| Pendientes   | `completed=false`, `system=false`                                    |
-| Vencidas     | `overdue=true`, `sort=dueAt`                                         |
-| Hoy          | `completed=false`, `dueFrom` y `dueTo` del día local, `sort=dueAt`  |
-| Próximas     | `completed=false`, `dueFrom` = fin del día local, `sort=dueAt`      |
-| Completadas  | `completed=true`, `system=false`                                     |
+| Vista       | Filtros enviados                                                   |
+| ----------- | ------------------------------------------------------------------ |
+| Pendientes  | `completed=false`, `system=false`                                  |
+| Vencidas    | `overdue=true`, `sort=dueAt`                                       |
+| Hoy         | `completed=false`, `dueFrom` y `dueTo` del día local, `sort=dueAt` |
+| Próximas    | `completed=false`, `dueFrom` = fin del día local, `sort=dueAt`     |
+| Completadas | `completed=true`, `system=false`                                   |
 
 - Cada actividad muestra asunto, tipo (llamada, reunión, tarea, nota), vencimiento (en rojo si está vencida), oportunidad, contacto y empresa, y las notas.
 - **Acciones:**
@@ -181,7 +181,7 @@ Los permisos del módulo están en `src/lib/permissions.ts` (`PERM`) y `ALL_PERM
   - Carga: `Skeleton`.
   - Error: `ErrorState` con Reintentar.
   - Vacío: "No hay actividades" y "Nada para mostrar con este filtro."
-  - Conflicto al completar (409): `ConflictDialog`; "Recargar" invalida las actividades.
+  - Conflicto al completar (409): `ConflictDialog`; "Recargar" invalida las actividades. Cualquier otro error se muestra en un aviso (`role=alert`) junto a la lista.
   - Sin escritura: casillas deshabilitadas y sin botón de alta.
 
 ### Configuración de pipelines: `/crm/settings/pipelines`

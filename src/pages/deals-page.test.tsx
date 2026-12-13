@@ -118,6 +118,16 @@ describe('DealsPage - kanban', () => {
     expect(screen.getByTestId('deal-card-d1')).not.toHaveAttribute('aria-roledescription');
   });
 
+  it('un error 500 del tablero no se presenta como "sin pipeline"', async () => {
+    const { server, problem } = await import('../test/bff');
+    const { http } = await import('msw');
+    server.use(http.get('/api/crm/v1/deals/board', () => problem(500, 'Error')));
+    renderWithProviders(<DealsPage />);
+    expect(await screen.findByText('No pudimos cargar los datos.')).toBeInTheDocument();
+    expect(screen.queryByText('No hay pipeline configurado')).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Reintentar' })).toBeInTheDocument();
+  });
+
   it('sin pipelines muestra el estado vacío', async () => {
     db.pipelines = [];
     renderWithProviders(<DealsPage />);

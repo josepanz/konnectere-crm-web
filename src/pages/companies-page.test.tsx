@@ -81,6 +81,44 @@ describe('CompaniesPage', () => {
     await waitFor(() => expect(db.companies).toHaveLength(0));
   });
 
+  it('el borrado envía If-Match con la versión del registro', async () => {
+    const { server } = await import('../test/bff');
+    const { http, HttpResponse } = await import('msw');
+    db.companies = [makeCompany(1)];
+    let ifMatch: string | null = null;
+    server.use(
+      http.delete('/api/crm/v1/companies/:id', ({ request }) => {
+        ifMatch = request.headers.get('if-match');
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<CompaniesPage />);
+    await user.click(await screen.findByRole('button', { name: 'Eliminar Empresa 1' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+    await waitFor(() => expect(ifMatch).toBe(`"${db.companies[0]?.version}"`));
+  });
+
+  it('si el borrado falla el diálogo queda abierto con el motivo', async () => {
+    const { server } = await import('../test/bff');
+    const { http } = await import('msw');
+    const { problem } = await import('../test/bff');
+    db.companies = [makeCompany(1)];
+    server.use(
+      http.delete('/api/crm/v1/companies/:id', () =>
+        problem(409, 'Conflicto', { detail: 'La empresa tiene deals abiertos' }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<CompaniesPage />);
+    await user.click(await screen.findByRole('button', { name: 'Eliminar Empresa 1' }));
+    const dialog = await screen.findByRole('alertdialog');
+    await user.click(within(dialog).getByRole('button', { name: 'Eliminar' }));
+    expect(await within(dialog).findByText('La empresa tiene deals abiertos')).toBeInTheDocument();
+    expect(screen.getByRole('alertdialog')).toBeInTheDocument();
+  });
+
   it('sin permiso de escritura se ocultan crear, editar y eliminar', async () => {
     db.session = makeSession(['crm:companies.read']);
     db.companies = [makeCompany(1)];
