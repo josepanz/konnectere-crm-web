@@ -1,4 +1,5 @@
 import { usePermission } from '@konnectere/auth-web';
+import { ProblemError } from '@konnectere/contracts';
 import { Badge, Checkbox } from '@konnectere/ui';
 import { useState } from 'react';
 import { Link } from 'react-router';
@@ -10,12 +11,18 @@ import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
 import { ConflictDialog } from './conflict-dialog';
 
-/** Completar/reabrir una actividad inline; un 409 muestra el diálogo de conflicto y recarga. */
+/**
+ * Completar/reabrir una actividad inline: un 409 muestra el diálogo de conflicto y recarga; cualquier otro
+ * error se captura y se muestra en `dialog` (nunca rechaza, los llamadores usan `void toggle(a)`).
+ */
 export function useToggleActivity() {
   const client = useCrm();
   const invalidate = useInvalidate();
+  const t = useMessages();
   const [conflict, setConflict] = useState(false);
+  const [error, setError] = useState<string | undefined>();
   const toggle = async (activity: Activity) => {
+    setError(undefined);
     try {
       await client.activities.update(activity.id, activity.version, {
         completed: activity.completedAt === null,
@@ -23,17 +30,29 @@ export function useToggleActivity() {
       await invalidate('activities', 'dashboard', 'companies', 'contacts');
     } catch (error) {
       if (isConflict(error)) setConflict(true);
-      else throw error;
+      else
+        setError(
+          error instanceof ProblemError
+            ? (error.problem.detail ?? error.problem.title)
+            : t.common.unexpectedError,
+        );
     }
   };
   const dialog = (
-    <ConflictDialog
-      open={conflict}
-      onReload={() => {
-        setConflict(false);
-        void invalidate('activities');
-      }}
-    />
+    <>
+      <ConflictDialog
+        open={conflict}
+        onReload={() => {
+          setConflict(false);
+          void invalidate('activities');
+        }}
+      />
+      {error ? (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      ) : null}
+    </>
   );
   return { toggle, dialog };
 }

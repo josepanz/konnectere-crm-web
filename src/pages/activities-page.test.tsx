@@ -59,6 +59,21 @@ describe('ActivitiesPage', () => {
     await waitFor(() => expect(screen.queryByRole('alertdialog')).not.toBeInTheDocument());
   });
 
+  it('un error que no es 409 al completar se muestra y no queda sin capturar', async () => {
+    const { server, problem } = await import('../test/bff');
+    const { http } = await import('msw');
+    db.activities = [makeActivity(1, { subject: 'Tarea' })];
+    server.use(
+      http.patch('/api/crm/v1/activities/:id', () =>
+        problem(500, 'Error', { detail: 'Falla del servidor' }),
+      ),
+    );
+    const user = userEvent.setup();
+    renderWithProviders(<ActivitiesPage />);
+    await user.click(await screen.findByRole('checkbox', { name: 'Completar "Tarea"' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Falla del servidor');
+  });
+
   it('crea una actividad', async () => {
     const user = userEvent.setup();
     renderWithProviders(<ActivitiesPage />);

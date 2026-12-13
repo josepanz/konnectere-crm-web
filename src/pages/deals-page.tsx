@@ -1,4 +1,5 @@
 import { usePermission } from '@konnectere/auth-web';
+import { ProblemError } from '@konnectere/contracts';
 import {
   Badge,
   Button,
@@ -154,12 +155,21 @@ interface BoardViewProps {
 function BoardView({ board, canWrite, onMove, onEdit }: BoardViewProps) {
   const t = useMessages();
   if (board.isLoading) return <Skeleton className="h-64 w-full" />;
-  if (board.isError) {
+  // 404 = el BFF no tiene pipelines; cualquier otro error (403, 5xx, red) es una falla de carga.
+  if (board.error instanceof ProblemError && board.error.status === 404) {
     return (
       <EmptyState title={t.deals.noPipelineTitle} description={t.deals.noPipelineDescription} />
     );
   }
-  if (!board.data) return <ErrorState title={t.common.loadError} />;
+  if (board.isError || !board.data) {
+    return (
+      <ErrorState
+        title={t.common.loadError}
+        onRetry={() => void board.refetch()}
+        retryLabel={t.common.retry}
+      />
+    );
+  }
   return (
     <KanbanBoard
       board={board.data}
@@ -256,7 +266,7 @@ export function DealsPage() {
         label={(deal) => deal.title}
         onClose={() => setDeleting(undefined)}
         onDelete={async (deal) => {
-          await client.deals.remove(deal.id).catch(() => undefined);
+          await client.deals.remove(deal.id, deal.version);
           await invalidate('deals', 'dashboard');
         }}
       />

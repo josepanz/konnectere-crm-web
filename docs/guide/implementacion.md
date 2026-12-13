@@ -18,10 +18,10 @@ El token viaja sólo en el entorno del proceso. No lo escribas en `.npmrc` ni en
 
 No hay modo "mock" en `pnpm dev`. El standalone (`vite.dev.config.ts`, raíz `dev/`) monta el módulo en un host mínimo y **proxea** las llamadas a los BFFs reales:
 
-| Ruta del navegador | Destino por defecto                 | Variable para cambiarlo |
-| ------------------ | ----------------------------------- | ----------------------- |
-| `/api/crm/*`       | `http://localhost:3003` (crm-bff)   | `CRM_BFF_URL`           |
-| `/api/auth/*`      | `http://localhost:3001` (auth-bff)  | `AUTH_BFF_URL`          |
+| Ruta del navegador | Destino por defecto                | Variable para cambiarlo |
+| ------------------ | ---------------------------------- | ----------------------- |
+| `/api/crm/*`       | `http://localhost:3003` (crm-bff)  | `CRM_BFF_URL`           |
+| `/api/auth/*`      | `http://localhost:3001` (auth-bff) | `AUTH_BFF_URL`          |
 
 Pasos:
 
@@ -123,9 +123,7 @@ pnpm build:remote    # genera dist-remote/remoteEntry.js
 **Registro de remotes en el shell.** El shell lee `REMOTES_URL` (por defecto `/config/remotes.json`), un arreglo con entradas `{ id, url, enabled }`. Ejemplo:
 
 ```json
-[
-  { "id": "crm", "url": "https://<host-del-remote>/remoteEntry.js", "enabled": true }
-]
+[{ "id": "crm", "url": "https://<host-del-remote>/remoteEntry.js", "enabled": true }]
 ```
 
 `id` debe ser `crm`: el shell registra el remote con ese nombre y lo carga con `crm/module`. El nombre `konnectere_crm` es el del contenedor de Vite y no se usa en el registro.
@@ -161,15 +159,15 @@ flowchart TD
 
 Desde `konnectere-shell` (ADR 0011):
 
-| Comando                       | Qué hace                                                                                                              |
-| ----------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `pnpm mfe:add crm`            | Instala `@konnectere/crm-web` (versión exacta del canal), agrega import y registro entre marcadores, y el `@source`. |
-| `pnpm mfe:add crm --channel next` | Igual, forzando el canal (`beta`, `next` o `latest`).                                                             |
-| `pnpm mfe:add crm --mode remote --url <url> --env qa` | Agrega/actualiza la entrada en `k8s/overlays/qa/remotes.json` (envs: `develop`, `qa`, `production`). No instala nada. |
-| `pnpm mfe:remove crm`         | Quita el registro, el `@source` y la dependencia.                                                                     |
-| `pnpm mfe:remove crm --mode remote --env qa` | Quita la entrada de `remotes.json` de ese ambiente.                                                    |
-| `pnpm mfe:list`               | Lista los MFE registrados, canal instalado y si hay una versión más nueva en su canal. `--offline` no consulta el registro. |
-| `pnpm mfe:sync-channel next`  | Para cada MFE registrado, instala la última versión de ese dist-tag (si no existe, cae a `latest` y avisa).          |
+| Comando                                               | Qué hace                                                                                                                    |
+| ----------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm mfe:add crm`                                    | Instala `@konnectere/crm-web` (versión exacta del canal), agrega import y registro entre marcadores, y el `@source`.        |
+| `pnpm mfe:add crm --channel next`                     | Igual, forzando el canal (`beta`, `next` o `latest`).                                                                       |
+| `pnpm mfe:add crm --mode remote --url <url> --env qa` | Agrega/actualiza la entrada en `k8s/overlays/qa/remotes.json` (envs: `develop`, `qa`, `production`). No instala nada.       |
+| `pnpm mfe:remove crm`                                 | Quita el registro, el `@source` y la dependencia.                                                                           |
+| `pnpm mfe:remove crm --mode remote --env qa`          | Quita la entrada de `remotes.json` de ese ambiente.                                                                         |
+| `pnpm mfe:list`                                       | Lista los MFE registrados, canal instalado y si hay una versión más nueva en su canal. `--offline` no consulta el registro. |
+| `pnpm mfe:sync-channel next`                          | Para cada MFE registrado, instala la última versión de ese dist-tag (si no existe, cae a `latest` y avisa).                 |
 
 Notas del CLI:
 
@@ -180,10 +178,10 @@ Notas del CLI:
 
 El canal sale de la rama del repo del MFE, y el de la versión publicada, del dist-tag:
 
-| Rama   | Canal    | Dist-tag | Versión publicada |
-| ------ | -------- | -------- | ----------------- |
-| `develop` | beta  | `beta`   | `X.Y.Z-beta.N`    |
-| `qa`      | next  | `next`   | `X.Y.Z-next.N`    |
+| Rama      | Canal  | Dist-tag | Versión publicada |
+| --------- | ------ | -------- | ----------------- |
+| `develop` | beta   | `beta`   | `X.Y.Z-beta.N`    |
+| `qa`      | next   | `next`   | `X.Y.Z-next.N`    |
 | `master`  | latest | `latest` | `X.Y.Z`           |
 
 El shell hace lo mismo con su propia rama (`develop` = beta, etc.). Las ramas `feature/*` usan `beta` salvo que el CLI reciba `--channel`.
