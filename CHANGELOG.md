@@ -1,3 +1,9 @@
+## [1.0.4-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.3...v1.0.4-beta.1) (2026-12-13)
+
+### Bug Fixes
+
+* **crm-web:** errores de borrado, kanban y actividades visibles; If-Match en DELETE ([c9ea766](https://github.com/josepanz/konnectere-crm-web/commit/c9ea766e51001db94d00ddb974f4821679178cf8))
+
 ## [1.0.3](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.2...v1.0.3) (2026-12-12)
 
 ### Bug Fixes
