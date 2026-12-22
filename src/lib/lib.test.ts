@@ -135,4 +135,23 @@ describe('cliente HTTP del BFF', () => {
     document.cookie = 'knx_csrf=; Max-Age=0';
     spy.mockRestore();
   });
+
+  it('importCsv lee el CSRF __Host- con el prefijo de COOKIE_PREFIX', async () => {
+    const runtime = window as Window & { __KNX_ENV__?: Record<string, unknown> };
+    runtime.__KNX_ENV__ = { COOKIE_PREFIX: 'acme' };
+    // jsdom no acepta cookies `__Host-` (exigen Secure): se simula lo que vería el navegador.
+    const cookies = vi
+      .spyOn(document, 'cookie', 'get')
+      .mockReturnValue('knx_csrf=otro; acme_csrf=plano; __Host-acme_csrf=tok-host');
+    const spy = vi.spyOn(globalThis, 'fetch');
+    try {
+      await createCrmClient().contacts.importCsv(new Blob(['name\nA'], { type: 'text/csv' }));
+      const init = spy.mock.calls.at(-1)?.[1] as RequestInit;
+      expect((init.headers as Record<string, string>)['X-CSRF-Token']).toBe('tok-host');
+    } finally {
+      delete runtime.__KNX_ENV__;
+      cookies.mockRestore();
+      spy.mockRestore();
+    }
+  });
 });

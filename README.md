@@ -12,7 +12,8 @@
 > `@josepanz/konnectere-crm-web`, consumed through the pnpm alias `@konnectere/crm-web`.
 
 MFE de **CRM** de Konnectere (módulo de referencia). Habla con [`konnectere-crm-bff`](https://github.com/josepanz/konnectere-crm-bff)
-(`/api/crm/v1`) con el `http` del `ModuleContext` (cookie `knx_sid` + CSRF). Es el **dominio de ejemplo**: mirá
+(`/api/crm/v1`) con el `http` del `ModuleContext` (cookie `<prefijo>_sid` + CSRF `__Host-<prefijo>_csrf`, prefijo
+`COOKIE_PREFIX` publicado por el shell). Es el **dominio de ejemplo**: mirá
 [`.agents/rules/new-entity.md`](./.agents/rules/new-entity.md) para agregar una entidad de punta a punta.
 
 ```mermaid
