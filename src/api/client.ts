@@ -1,4 +1,9 @@
-import { createFetchHttpClient, type HttpClient } from '@konnectere/contracts';
+import {
+  CSRF_HEADER,
+  createFetchHttpClient,
+  readCsrfToken,
+  type HttpClient,
+} from '@konnectere/contracts';
 import type {
   Activity,
   Board,
@@ -103,14 +108,15 @@ export function createCrmClient(options: { baseUrl?: string; http?: HttpClient }
       ...resource<Contact>(http, '/contacts'),
       timeline: timeline('/contacts'),
       async importCsv(file) {
-        // El import es streaming `text/csv`; `http` sólo envía JSON, así que va por fetch con las mismas cookies/CSRF.
-        const csrf = /(?:^|; )knx_csrf=([^;]*)/.exec(document.cookie)?.[1];
+        // El import es streaming `text/csv`; `http` sólo envía JSON, así que va por fetch con las mismas cookies/CSRF
+        // (`__Host-<prefijo>_csrf` o `<prefijo>_csrf`, prefijo de `COOKIE_PREFIX`).
+        const csrf = readCsrfToken();
         const response = await fetch(`${base}/contacts/import`, {
           method: 'POST',
           credentials: 'include',
           headers: {
             'Content-Type': 'text/csv',
-            ...(csrf ? { 'X-CSRF-Token': decodeURIComponent(csrf) } : {}),
+            ...(csrf ? { [CSRF_HEADER]: csrf } : {}),
           },
           body: file,
         });

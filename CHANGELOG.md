@@ -1,3 +1,9 @@
+## [1.1.1-beta.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.1.0...v1.1.1-beta.1) (2026-12-22)
+
+### Bug Fixes
+
+* **api:** lee el token CSRF del import CSV con readCsrfToken ([e50f237](https://github.com/josepanz/konnectere-crm-web/commit/e50f237556a1435fa311993314ebc58cf35cc360))
+
 ## [1.1.0](https://github.com/josepanz/konnectere-crm-web/compare/v1.0.4...v1.1.0) (2026-12-13)
 
 ### Features
