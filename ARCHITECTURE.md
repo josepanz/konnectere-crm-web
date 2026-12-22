@@ -9,7 +9,8 @@ module.tsx (manifest) -> pages/* -> components/* (EntityForm, KanbanBoard, Entit
 - **Manifest** (`src/module.tsx`): `defineModule` con rutas relativas, navegación con `permission` por ítem y `init(ctx)` que guarda
   el `http` del host y el locale. Cada ruta va envuelta en `RequireAuth` + `RequirePermission` (de `@konnectere/auth-web`).
 - **Cliente** (`src/api/client.ts`): tipado del contrato REST del crm-bff. `update(id, version, patch)` envía `version` en el cuerpo;
-  `remove(id, version?)` usa `If-Match`. El import CSV usa `fetch` directo (cuerpo `text/csv`, mismas cookies y CSRF).
+  `remove(id, version?)` usa `If-Match`. El import CSV usa `fetch` directo (cuerpo `text/csv`, mismas cookies); el token
+  CSRF sale de `readCsrfToken()` de `@konnectere/contracts` (`__Host-<prefijo>_csrf` y, si no está, `<prefijo>_csrf`).
 - **Listados de servidor** (`useEntityList`): orden, búsqueda con debounce, filtros y cursor. Un `DataTable` con `manualPagination`
   necesita `rowCount`: como no hay totales, se calcula para que "siguiente" exista sólo si hay `nextCursor`.
 - **Formularios** (`EntityForm`): React Hook Form + zod 4 en una `Sheet`; se monta sólo abierto (estado limpio por apertura);
