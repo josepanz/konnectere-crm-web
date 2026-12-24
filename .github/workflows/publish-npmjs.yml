@@ -1,4 +1,4 @@
-# Plantilla Konnectere: publicación manual en npmjs.
+# konnectere:keep (solo repos del kit)
 # Sube a npmjs las versiones del ref elegido que todavía no estén allá (idempotente: saltea las que ya existen).
 # Sirve para la primera publicación o para recuperar una que falló; los releases normales publican solos con
 # PUBLISH_NPMJS=true. Requiere el secreto NPM_TOKEN (granular, lectura y escritura sobre el scope).
