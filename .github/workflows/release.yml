@@ -1,3 +1,4 @@
+# konnectere:keep (publicación en npmjs propia del kit: la plantilla de librerías no la trae)
 # Plantilla Konnectere: release con semantic-release (master = estable, qa = next, develop = beta).
 # Librería: publica a GitHub Packages con GITHUB_TOKEN (con reintento ante 409 en el primer release) y, si está
 # habilitado (PUBLISH_NPMJS=true + secreto NPM_TOKEN), la misma versión en npmjs.
