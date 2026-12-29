@@ -2,7 +2,7 @@
 # Corre cuando termina el workflow Release. Si el release subió la versión del package.json y el PR de origen pidió
 # la propagación con una palabra clave ([auto-merge], [mr]/[pr]; [skip]/[no-install] anula), envía
 # repository_dispatch (mfe-release) al shell. Sin palabra clave no hace nada. Ver ADR 0011.
-# Secret requerido: PACKAGES_TOKEN (PAT con scope repo). Variable opcional MFE_SHELL_REPO (default josepanz/konnectere-shell).
+# Secret requerido: PACKAGES_TOKEN (PAT con scope repo). Variable opcional MFE_SHELL_REPO (default konnectere/konnectere-shell).
 name: MFE notify
 
 on:
@@ -23,7 +23,7 @@ jobs:
       GH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
       MFE_BRANCH: ${{ github.event.workflow_run.head_branch }}
       MFE_SHA: ${{ github.event.workflow_run.head_sha }}
-      MFE_SHELL_REPO: ${{ vars.MFE_SHELL_REPO || 'josepanz/konnectere-shell' }}
+      MFE_SHELL_REPO: ${{ vars.MFE_SHELL_REPO || 'konnectere/konnectere-shell' }}
     steps:
       - uses: actions/checkout@v7
         with:

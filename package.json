@@ -1,5 +1,5 @@
 {
-  "name": "@josepanz/konnectere-crm-web",
+  "name": "@konnectere/konnectere-crm-web",
   "version": "1.1.1",
   "description": "konnectere: micro frontend del dominio de ejemplo CRM (dashboard, empresas, contactos, deals kanban, actividades)",
   "license": "MIT",
@@ -30,7 +30,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/josepanz/konnectere-crm-web.git"
+    "url": "git+https://github.com/konnectere/konnectere-crm-web.git"
   },
   "scripts": {
     "dev": "vite --config vite.dev.config.ts",
@@ -68,12 +68,12 @@
   },
   "devDependencies": {
     "@commitlint/cli": "21.3.0",
-    "@konnectere/commitlint-config": "npm:@josepanz/konnectere-commitlint-config@^1.5.0",
-    "@konnectere/contracts": "npm:@josepanz/konnectere-contracts@^1.15.0",
-    "@konnectere/eslint-config": "npm:@josepanz/konnectere-eslint-config@^1.5.0",
-    "@konnectere/prettier-config": "npm:@josepanz/konnectere-prettier-config@^1.5.0",
-    "@konnectere/tsconfig": "npm:@josepanz/konnectere-tsconfig@^1.5.0",
-    "@konnectere/ui": "npm:@josepanz/konnectere-ui@^1.1.0",
+    "@konnectere/commitlint-config": "npm:@konnectere/konnectere-commitlint-config@^1.5.0",
+    "@konnectere/contracts": "npm:@konnectere/konnectere-contracts@^1.15.0",
+    "@konnectere/eslint-config": "npm:@konnectere/konnectere-eslint-config@^1.5.0",
+    "@konnectere/prettier-config": "npm:@konnectere/konnectere-prettier-config@^1.5.0",
+    "@konnectere/tsconfig": "npm:@konnectere/konnectere-tsconfig@^1.5.0",
+    "@konnectere/ui": "npm:@konnectere/konnectere-ui@^1.1.0",
     "@module-federation/vite": "1.26.0",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
@@ -106,7 +106,7 @@
     "typescript": "7.0.2",
     "vite": "8.4.2",
     "vitest": "5.1.2",
-    "@konnectere/auth-web": "npm:@josepanz/konnectere-auth-web@^1.1.0"
+    "@konnectere/auth-web": "npm:@konnectere/konnectere-auth-web@^1.1.0"
   },
   "prettier": "@konnectere/prettier-config",
   "lint-staged": {

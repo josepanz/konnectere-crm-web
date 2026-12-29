@@ -1,7 +1,7 @@
 # konnectere-crm-web
 
-[![CI](https://github.com/josepanz/konnectere-crm-web/actions/workflows/ci.yml/badge.svg)](https://github.com/josepanz/konnectere-crm-web/actions/workflows/ci.yml)
-[![Release](https://github.com/josepanz/konnectere-crm-web/actions/workflows/release.yml/badge.svg)](https://github.com/josepanz/konnectere-crm-web/actions/workflows/release.yml)
+[![CI](https://github.com/konnectere/konnectere-crm-web/actions/workflows/ci.yml/badge.svg)](https://github.com/konnectere/konnectere-crm-web/actions/workflows/ci.yml)
+[![Release](https://github.com/konnectere/konnectere-crm-web/actions/workflows/release.yml/badge.svg)](https://github.com/konnectere/konnectere-crm-web/actions/workflows/release.yml)
 ![node](https://img.shields.io/badge/node-%3E%3D24-339933)
 ![license](https://img.shields.io/badge/license-MIT-blue)
 
@@ -9,9 +9,9 @@
 > dashboard with funnel, companies, contacts (server-mode tables, CSV import/export), company/contact detail tabs, deals
 > kanban with accessible drag & drop plus table view, activities and configurable pipelines. Exports a
 > `KonnectereModule` manifest (`crmModule`, id `crm`, basePath `/crm`). Private package published to GitHub Packages as
-> `@josepanz/konnectere-crm-web`, consumed through the pnpm alias `@konnectere/crm-web`.
+> `@konnectere/konnectere-crm-web`, consumed through the pnpm alias `@konnectere/crm-web`.
 
-MFE de **CRM** de Konnectere (módulo de referencia). Habla con [`konnectere-crm-bff`](https://github.com/josepanz/konnectere-crm-bff)
+MFE de **CRM** de Konnectere (módulo de referencia). Habla con [`konnectere-crm-bff`](https://github.com/konnectere/konnectere-crm-bff)
 (`/api/crm/v1`) con el `http` del `ModuleContext` (cookie `<prefijo>_sid` + CSRF `__Host-<prefijo>_csrf`, prefijo
 `COOKIE_PREFIX` publicado por el shell). Es el **dominio de ejemplo**: mirá
 [`.agents/rules/new-entity.md`](./.agents/rules/new-entity.md) para agregar una entidad de punta a punta.
@@ -26,12 +26,12 @@ flowchart LR
 
 ## Instalación y uso en el host
 
-`.npmrc` y token como en el resto del ecosistema (ver [ADR 0006](https://github.com/josepanz/konnectere-platform/blob/master/docs/adr/0006-scope-npm-alias.md)):
+`.npmrc` y token como en el resto del ecosistema (ver [ADR 0006](https://github.com/konnectere/konnectere-platform/blob/master/docs/adr/0006-scope-npm-alias.md)):
 
 ```json
 {
   "dependencies": {
-    "@konnectere/crm-web": "npm:@josepanz/konnectere-crm-web@^1.0.0"
+    "@konnectere/crm-web": "npm:@konnectere/konnectere-crm-web@^1.0.0"
   }
 }
 ```
