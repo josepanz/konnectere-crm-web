@@ -6,10 +6,15 @@ name: Publicar en npmjs
 
 on:
   workflow_dispatch:
+    inputs:
+      github_packages:
+        description: 'Publicar también en GitHub Packages (p. ej. al estrenar un scope u owner nuevo)'
+        type: boolean
+        default: false
 
 permissions:
   contents: read
-  packages: read
+  packages: write
 
 concurrency:
   group: publish-npmjs-${{ github.ref }}
@@ -27,13 +32,21 @@ jobs:
           node-version: 26
           cache: pnpm
           registry-url: https://npm.pkg.github.com
-          scope: '@josepanz'
+          scope: '@konnectere'
       - run: pnpm install --frozen-lockfile
         env:
           NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN || secrets.GITHUB_TOKEN }}
       - run: pnpm build
-      - name: Publicar en npmjs
-        run: node scripts/publish-with-retry.mjs --npmjs-only
+      - name: Publicar
+        run: |
+          if [ "$GITHUB_PACKAGES" = "true" ]; then
+            tag="$(node -p "(/-([a-z]+)\./.exec(require('./package.json').version) || [, 'latest'])[1]")"
+            node scripts/publish-with-retry.mjs "$tag"
+          else
+            node scripts/publish-with-retry.mjs --npmjs-only
+          fi
         env:
+          GITHUB_PACKAGES: ${{ inputs.github_packages }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PUBLISH_NPMJS: 'true'
           NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
