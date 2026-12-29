@@ -8,7 +8,7 @@
 //   MFE_RELEASED       "true" si el package.json cambió de versión durante el release
 //   MFE_VERSION        versión nueva
 //   MFE_SHA            commit que disparó el workflow (para encontrar el PR mergeado)
-//   MFE_SHELL_REPO     owner/repo del shell (default josepanz/konnectere-shell)
+//   MFE_SHELL_REPO     owner/repo del shell (default konnectere/konnectere-shell)
 //   MFE_MODE           opcional: fuerza el modo (auto-merge|mr|skip), útil en corridas manuales
 //   GH_TOKEN           PACKAGES_TOKEN (scope repo) para despachar al shell; GITHUB_REPOSITORY del repo actual
 //   --dry-run          no despacha: imprime el payload
@@ -150,7 +150,7 @@ function main() {
     console.log(JSON.stringify(plan.payload));
     return;
   }
-  const shell = env.MFE_SHELL_REPO ?? 'josepanz/konnectere-shell';
+  const shell = env.MFE_SHELL_REPO ?? 'konnectere/konnectere-shell';
   const { package: p, version, channel, mode } = plan.payload;
   gh([
     'api',

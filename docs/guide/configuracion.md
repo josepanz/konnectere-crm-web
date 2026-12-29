@@ -56,11 +56,11 @@ La sesión no se configura aquí: la resuelve `@konnectere/auth-web` (`GET /api/
 
 ## 4. Variables de instalación
 
-| Nombre                                        | Uso                                                                                                     | Ejemplo                                                                           |
-| --------------------------------------------- | ------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| `npm_config_//npm.pkg.github.com/:_authToken` | Token para instalar `@josepanz/*` desde GitHub Packages. Se pasa por entorno, nunca se escribe a disco. | `env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm install` |
+| Nombre                                        | Uso                                                                                                       | Ejemplo                                                                           |
+| --------------------------------------------- | --------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `npm_config_//npm.pkg.github.com/:_authToken` | Token para instalar `@konnectere/*` desde GitHub Packages. Se pasa por entorno, nunca se escribe a disco. | `env "npm_config_//npm.pkg.github.com/:_authToken=$(gh auth token)" pnpm install` |
 
-`.npmrc` del repo sólo fija el registro del scope: `@josepanz:registry=https://npm.pkg.github.com`.
+`.npmrc` del repo sólo fija el registro del scope: `@konnectere:registry=https://npm.pkg.github.com`.
 
 Versiones requeridas: Node `>=24` (`engines` y `.nvmrc` = `24`), `pnpm@12.29.0` (`packageManager`).
 

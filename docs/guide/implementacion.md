@@ -86,7 +86,7 @@ Hay dos formas, que pueden convivir. El shell (`konnectere-shell`) decide cuál 
 
 ### 4.1 Build-time (npm)
 
-El shell instala el paquete con el alias `@konnectere/crm-web` (`npm:@josepanz/konnectere-crm-web@<versión exacta>`) y lo registra en `src/modules/registry.ts`, entre los marcadores:
+El shell instala el paquete con el alias `@konnectere/crm-web` (`npm:@konnectere/konnectere-crm-web@<versión exacta>`) y lo registra en `src/modules/registry.ts`, entre los marcadores:
 
 ```ts
 // mfe:imports:start
@@ -199,6 +199,6 @@ La propagación automática (keywords del paquete, notificación al shell) está
 
 - Pantallas, permisos y endpoints: [pantallas.md](./pantallas.md).
 - Variables y configuración: [configuracion.md](./configuracion.md).
-- Guía maestra del ecosistema (crear un MFE nuevo, gitflow, CI/CD, despliegue): [guia-implementacion.md del platform](https://github.com/josepanz/konnectere-platform/blob/develop/docs/guia/guia-implementacion.md).
-- Contrato `KonnectereModule`, build-time y Module Federation opcional: [ADR 0002 del platform](https://github.com/josepanz/konnectere-platform/blob/develop/docs/adr/0002-contrato-konnectere-module.md).
-- Propagación de MFE al shell: [ADR 0011 del platform](https://github.com/josepanz/konnectere-platform/blob/develop/docs/adr/0011-propagacion-mfe-al-shell.md).
+- Guía maestra del ecosistema (crear un MFE nuevo, gitflow, CI/CD, despliegue): [guia-implementacion.md del platform](https://github.com/konnectere/konnectere-platform/blob/develop/docs/guia/guia-implementacion.md).
+- Contrato `KonnectereModule`, build-time y Module Federation opcional: [ADR 0002 del platform](https://github.com/konnectere/konnectere-platform/blob/develop/docs/adr/0002-contrato-konnectere-module.md).
+- Propagación de MFE al shell: [ADR 0011 del platform](https://github.com/konnectere/konnectere-platform/blob/develop/docs/adr/0011-propagacion-mfe-al-shell.md).
