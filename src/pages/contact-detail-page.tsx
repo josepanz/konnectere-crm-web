@@ -9,7 +9,7 @@ import { ContactFormSheet } from '../components/form-sheets';
 import { useCrmT } from '../i18n/use-crm-t';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
-import { DetailShell, Field } from './entity-detail';
+import { DetailShell, Field, retryUnlessNotFound } from './entity-detail';
 
 export function ContactDetailPage() {
   const { id = '' } = useParams();
@@ -20,6 +20,7 @@ export function ContactDetailPage() {
   const query = useQuery({
     queryKey: crmKey('contacts', 'detail', id),
     queryFn: () => client.contacts.get(id),
+    retry: retryUnlessNotFound,
   });
   const contact = query.data;
   return (
@@ -27,7 +28,7 @@ export function ContactDetailPage() {
       <DetailShell
         title={contact?.name ?? ''}
         loading={query.isLoading}
-        error={query.isError}
+        error={query.error}
         onRetry={() => void query.refetch()}
         breadcrumbs={[
           { label: t('contacts.title'), href: crmPaths.contacts },

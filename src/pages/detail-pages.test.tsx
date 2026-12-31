@@ -65,12 +65,13 @@ describe('Detalle de empresa', () => {
     );
   });
 
-  it('404 muestra el estado de error y sin permisos de escritura no hay acciones', async () => {
+  it('404 (inexistente o de otro usuario) muestra "no encontrado" sin reintento', async () => {
     renderWithProviders(<CompanyDetailPage />, {
       route: '/companies/nope',
       path: '/companies/:id',
     });
-    expect(await screen.findByText('No pudimos cargar los datos.')).toBeInTheDocument();
+    expect(await screen.findByText('No encontramos este registro')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Reintentar' })).not.toBeInTheDocument();
   });
 
   it('sólo lectura oculta editar y los alta de deals y actividades', async () => {
@@ -110,5 +111,13 @@ describe('Detalle de contacto', () => {
     await user.type(phone, '0981123456');
     await user.click(screen.getByRole('button', { name: 'Guardar' }));
     await waitFor(() => expect(db.contacts[0]?.phone).toBe('0981123456'));
+  });
+});
+
+describe('Detalle de contacto inexistente o ajeno', () => {
+  it('404 muestra "no encontrado"', async () => {
+    db.contacts = [];
+    renderWithProviders(<ContactDetailPage />, { route: '/contacts/p9', path: '/contacts/:id' });
+    expect(await screen.findByText('No existe o no tenés acceso a él.')).toBeInTheDocument();
   });
 });
