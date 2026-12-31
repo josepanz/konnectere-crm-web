@@ -9,7 +9,7 @@ import { CompanyFormSheet } from '../components/form-sheets';
 import { useCrmT } from '../i18n/use-crm-t';
 import { crmPaths } from '../lib/paths';
 import { PERM } from '../lib/permissions';
-import { DetailShell, Field } from './entity-detail';
+import { DetailShell, Field, retryUnlessNotFound } from './entity-detail';
 
 export function CompanyDetailPage() {
   const { id = '' } = useParams();
@@ -20,6 +20,7 @@ export function CompanyDetailPage() {
   const query = useQuery({
     queryKey: crmKey('companies', 'detail', id),
     queryFn: () => client.companies.get(id),
+    retry: retryUnlessNotFound,
   });
   const company = query.data;
   return (
@@ -27,7 +28,7 @@ export function CompanyDetailPage() {
       <DetailShell
         title={company?.name ?? ''}
         loading={query.isLoading}
-        error={query.isError}
+        error={query.error}
         onRetry={() => void query.refetch()}
         breadcrumbs={[
           { label: t('companies.title'), href: crmPaths.companies },

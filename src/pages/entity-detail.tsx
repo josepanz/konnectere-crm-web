@@ -1,4 +1,5 @@
 import { usePermission } from '@konnectere/auth-web';
+import { ProblemError } from '@konnectere/contracts';
 import {
   Badge,
   Button,
@@ -23,10 +24,21 @@ import { useCrmT } from '../i18n/use-crm-t';
 import { useFormat } from '../i18n/use-format';
 import { PERM } from '../lib/permissions';
 
+const isNotFound = (error: unknown): boolean =>
+  error instanceof ProblemError && error.status === 404;
+
+/**
+ * Reintentos de la consulta de un registro: un 404 no se reintenta (no existe o, sin permisos `.read.all`, es de
+ * otro usuario y el BFF lo oculta); cualquier otro error, hasta 3 veces.
+ */
+export const retryUnlessNotFound = (failureCount: number, error: unknown): boolean =>
+  !isNotFound(error) && failureCount < 3;
+
 export interface DetailShellProps {
   title: string;
   loading: boolean;
-  error: boolean;
+  /** Error de la consulta del registro (`null` si no hay). Un 404 se muestra como "no encontrado", sin reintento. */
+  error: unknown;
   onRetry: () => void;
   breadcrumbs: { label: string; href?: string }[];
   actions: ReactNode;
@@ -157,6 +169,11 @@ export function DetailShell({
   const queries = useScopeQueries(scope, canReadDeals, canReadActivities);
   const relation = scope.kind === 'company' ? { companyId: scope.id } : { contactId: scope.id };
 
+  if (isNotFound(error)) {
+    return (
+      <EmptyState title={t('common.notFoundTitle')} description={t('common.notFoundDescription')} />
+    );
+  }
   if (error) return <ErrorState title={t('common.loadError')} onRetry={onRetry} />;
 
   return (
