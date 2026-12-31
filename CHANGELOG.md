@@ -1,3 +1,9 @@
+## [1.1.2-beta.1](https://github.com/konnectere/konnectere-crm-web/compare/v1.1.1...v1.1.2-beta.1) (2026-12-31)
+
+### Bug Fixes
+
+* **crm:** muestra "no encontrado" en el detalle cuando el BFF responde 404 ([32365d0](https://github.com/konnectere/konnectere-crm-web/commit/32365d03be552fcd8e03d04a526c06da3697a7d9))
+
 ## [1.1.1](https://github.com/josepanz/konnectere-crm-web/compare/v1.1.0...v1.1.1) (2026-12-22)
 
 ### Bug Fixes
